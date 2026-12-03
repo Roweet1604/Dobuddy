@@ -45,6 +45,31 @@ function useMascot(id, avatar) {
   current.mascot.mount(current.stage);
 }
 
+// A soft two-note chime, made here so there is no sound file to ship. volume runs from 0 (silent) to 100.
+let audio = null;
+function chime(volume) {
+  if (!(volume > 0)) return;
+  try {
+    audio = audio || new AudioContext();
+    const peak = (volume / 100) * 0.3;
+    for (const [frequency, delay] of [[659.25, 0], [880, 0.16]]) {
+      const start = audio.currentTime + delay;
+      const tone = audio.createOscillator();
+      const envelope = audio.createGain();
+      tone.type = 'sine';
+      tone.frequency.value = frequency;
+      envelope.gain.setValueAtTime(0.0001, start);
+      envelope.gain.exponentialRampToValueAtTime(peak, start + 0.02);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, start + 0.9);
+      tone.connect(envelope).connect(audio.destination);
+      tone.start(start);
+      tone.stop(start + 1);
+    }
+  } catch {
+    // No sound device: the reminder still shows.
+  }
+}
+
 function time(ms) {
   return new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 }
@@ -103,7 +128,12 @@ actor.addEventListener('mouseleave', () => window.overlayApi.setClickThrough(tru
 window.addEventListener('resize', () => current?.stage.moveTo(...position));
 
 window.overlayApi.onEvent((name, payload) => {
-  if (name === 'reminderDue' || name === 'dayStarted') useMascot(payload.mascot, payload.avatar);
+  if (name === 'reminderDue' || name === 'dayStarted') {
+    // Gentle animation: the buddy appears and leaves with a fade instead of moving about.
+    document.body.classList.toggle('gentle', Boolean(payload.gentle));
+    useMascot(payload.mascot, payload.avatar);
+    chime(payload.volume);
+  }
   if (!current) return;
   drawBubble(name, payload);
   current.mascot.onEvent(name, payload, current.stage);

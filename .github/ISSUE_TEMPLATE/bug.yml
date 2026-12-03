@@ -1,0 +1,42 @@
+name: Bug
+description: Something in Dobuddy is broken or not working as expected.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+      placeholder: I added a task for 3 PM, but no reminder appeared.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to make it happen again
+      placeholder: |
+        1. Open Dobuddy
+        2. ...
+  - type: input
+    id: version
+    attributes:
+      label: Dobuddy version
+      description: Shown at the bottom of the Settings tab.
+      placeholder: 0.1.1
+    validations:
+      required: true
+  - type: dropdown
+    id: windows
+    attributes:
+      label: Windows version
+      options: [Windows 11, Windows 10, Not sure]
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log file (optional)
+      description: >
+        In Settings, click "Open logs folder" and attach dobuddy.log, or paste the last lines here.
+        It holds error messages, not your tasks. Check it before posting, as this page is public.
+      render: text

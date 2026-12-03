@@ -47,9 +47,26 @@
           <div class="form-row">
             <input id="due" type="hidden">
             <button id="due-button" type="button" class="time-button pill" aria-haspopup="dialog"><span class="visually-hidden">Date and time: </span><span id="due-text"></span></button>
-            <label class="check"><input id="daily" type="checkbox"> Repeat daily</label>
+            <select id="repeat" class="select pill" aria-label="Repeat">
+              <option value="none">Does not repeat</option>
+              <option value="daily">Every day</option>
+              <option value="weekdays">Weekdays (Mon to Fri)</option>
+              <option value="weekly">Every week</option>
+              <option value="custom">Choose days…</option>
+            </select>
             <button id="cancel" type="button" class="btn btn-outline" hidden>Cancel</button>
           </div>
+          <!-- Only for "Choose days". Monday first, as people read a week. -->
+          <fieldset id="repeat-days" class="repeat-days" hidden>
+            <legend class="visually-hidden">Repeat on</legend>
+            <label><input type="checkbox" value="1"><span>Mon</span></label>
+            <label><input type="checkbox" value="2"><span>Tue</span></label>
+            <label><input type="checkbox" value="3"><span>Wed</span></label>
+            <label><input type="checkbox" value="4"><span>Thu</span></label>
+            <label><input type="checkbox" value="5"><span>Fri</span></label>
+            <label><input type="checkbox" value="6"><span>Sat</span></label>
+            <label><input type="checkbox" value="0"><span>Sun</span></label>
+          </fieldset>
           <p id="error" class="error" role="alert"></p>
         </form>
 
@@ -88,6 +105,62 @@
           <input id="startup" type="checkbox">
         </label>
         <button id="test" type="button" class="btn btn-purple test-button">Test reminder</button>
+
+        <h2 class="settings-heading">Quiet time</h2>
+        <label class="setting setting-check">
+          <span>Quiet hours <small>No reminders between these times. They come afterwards.</small></span>
+          <input id="quiet" type="checkbox">
+        </label>
+        <div id="quiet-times" class="setting">
+          <span>From</span>
+          <input id="quiet-start" type="hidden"><button id="quiet-start-button" type="button" class="time-button" aria-haspopup="dialog" aria-label="Quiet hours start"></button>
+          <span>to</span>
+          <input id="quiet-end" type="hidden"><button id="quiet-end-button" type="button" class="time-button" aria-haspopup="dialog" aria-label="Quiet hours end"></button>
+        </div>
+        <p class="setting-note">To pause reminders for an hour, right-click the Dobuddy icon in the tray.</p>
+
+        <h2 class="settings-heading">Your buddy</h2>
+        <label class="setting">Appears on <select id="buddy-screen" class="select"></select></label>
+        <label class="setting setting-check">
+          <span>Sound <small>A soft chime when your buddy pops up. The tray menu can mute it too.</small></span>
+          <input id="sound" type="checkbox">
+        </label>
+        <label class="setting"><span>Volume <output id="volume-value" for="volume"></output></span><input id="volume" type="range" min="0" max="100" step="5"></label>
+        <label class="setting setting-check">
+          <span>Gentle animation <small>Your buddy fades in instead of moving about</small></span>
+          <input id="gentle" type="checkbox">
+        </label>
+
+        <h2 class="settings-heading">Quick add</h2>
+        <label class="setting">
+          <span>Shortcut <small>Adds a task from anywhere</small><small id="shortcut-status" class="setting-warning"></small></span>
+          <select id="quick-add-key" class="select">
+            <option value="ctrl-alt-shift-t">Ctrl + Alt + Shift + T</option>
+            <option value="ctrl-shift-space">Ctrl + Shift + Space</option>
+            <option value="ctrl-alt-n">Ctrl + Alt + N</option>
+            <option value="off">Off</option>
+          </select>
+        </label>
+
+        <h2 class="settings-heading">Your data</h2>
+        <div class="setting setting-buttons">
+          <button id="export" type="button" class="btn btn-outline">Export tasks</button>
+          <button id="import" type="button" class="btn btn-outline">Import tasks</button>
+          <button id="backup" type="button" class="btn btn-outline">Back up now</button>
+          <button id="open-backups" type="button" class="btn btn-plain">Open backups folder</button>
+          <p id="data-status" class="data-status" role="status"></p>
+        </div>
+
+        <h2 class="settings-heading">Updates and help</h2>
+        <label class="setting setting-check">
+          <span>Check for updates <small>Once a day, from GitHub. Nothing about you is sent.</small></span>
+          <input id="updates" type="checkbox">
+        </label>
+        <div class="setting setting-buttons">
+          <span id="version" class="version"></span>
+          <button id="restart-update" type="button" class="btn btn-black" hidden>Restart to update</button>
+          <button id="open-logs" type="button" class="btn btn-plain">Open logs folder</button>
+        </div>
       </div>
     </section>
 
@@ -141,6 +214,21 @@
     </div>
   </div>
 
+  <!-- First run: name, buddy, a first task and Start with Windows. Saved only on Finish (or Skip). -->
+  <div id="welcome" class="picker" hidden>
+    <div class="picker-panel welcome-panel" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+      <p id="welcome-step" class="welcome-step"></p>
+      <h2 id="welcome-title" class="picker-title"></h2>
+      <div id="welcome-body" class="welcome-body"></div>
+      <p id="welcome-error" class="error" role="alert"></p>
+      <div class="picker-actions">
+        <button id="welcome-skip" type="button" class="btn btn-plain">Skip</button>
+        <button id="welcome-back" type="button" class="btn btn-outline">Back</button>
+        <button id="welcome-next" type="button" class="btn btn-black">Next</button>
+      </div>
+    </div>
+  </div>
+
   <script src="../../mascots/acrobat/mascot.js"></script>
   <script src="../../mascots/bolt/mascot.js"></script>
   <script src="../../mascots/nova/mascot.js"></script>
@@ -152,6 +240,7 @@
   <script src="datetime.js"></script>
   <script src="picker.js"></script>
   <script src="avatar.js"></script>
+  <script src="welcome.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

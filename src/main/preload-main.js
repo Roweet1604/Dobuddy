@@ -10,6 +10,13 @@ contextBridge.exposeInMainWorld('api', {
   saveSettings: (input, photo) => ipcRenderer.invoke('settings:save', input, photo),
   getAvatarPhoto: () => ipcRenderer.invoke('avatar:get'),
   chooseAvatarPhoto: () => ipcRenderer.invoke('avatar:choose'),
+  listScreens: () => ipcRenderer.invoke('screens:list'),
+  exportTasks: () => ipcRenderer.invoke('data:export'),
+  importTasks: () => ipcRenderer.invoke('data:import'),
+  backUp: () => ipcRenderer.invoke('data:backup'),
+  openLogsFolder: () => ipcRenderer.invoke('folder:logs'),
+  openBackupsFolder: () => ipcRenderer.invoke('folder:backups'),
+  restartToUpdate: () => ipcRenderer.send('update:restart'),
   testReminder: (mascot, avatar) => ipcRenderer.send('reminder:test', mascot, avatar),
   onState: (handler) => ipcRenderer.on('state:changed', (_event, state) => handler(state)),
 });

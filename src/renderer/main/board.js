@@ -45,13 +45,29 @@
     return `Done ${day === 'Yesterday' ? 'yesterday' : day}, ${formatTime(ms)}`;
   }
 
-  // A daily task finished today has already moved on to tomorrow and cannot be done again today.
-  const finishedForToday = (task) => task.repeat === 'daily' && Boolean(task.doneToday);
+  const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const isRepeating = (task) => ['daily', 'weekdays', 'weekly', 'custom'].includes(task.repeat);
+
+  // How the note says the task repeats, or '' when it does not.
+  function repeatText(task) {
+    if (task.repeat === 'daily') return 'daily';
+    if (task.repeat === 'weekdays') return 'weekdays';
+    if (task.repeat === 'weekly') return `every ${DAY_NAMES[new Date(task.due).getDay()]}`;
+    if (task.repeat === 'custom') {
+      // Monday first, as people read a week.
+      const days = [1, 2, 3, 4, 5, 6, 0].filter((d) => (task.repeatDays || []).includes(d));
+      return days.map((d) => DAY_NAMES[d]).join(' ');
+    }
+    return '';
+  }
+
+  // A repeating task finished today has already moved on to its next day and cannot be done again today.
+  const finishedForToday = (task) => isRepeating(task) && Boolean(task.doneToday);
 
   function note(task, kind, now) {
     const when = formatWhen(task.due, now);
     const parts = [kind === 'overdue' ? `Overdue, ${when}` : when];
-    if (task.repeat === 'daily') parts.push('daily');
+    if (repeatText(task)) parts.push(repeatText(task));
     return {
       id: task.id,
       title: task.title,
@@ -99,5 +115,5 @@
     return `${count} ${count === 1 ? 'task' : 'tasks'} left today.`;
   }
 
-  return { build, greeting, leftTodayText, formatWhen, formatTime };
+  return { build, greeting, leftTodayText, formatWhen, formatTime, repeatText, DAY_NAMES };
 });

@@ -1,7 +1,7 @@
 /* Wren hangs from the screen's top edge; bubble below. Side padding keeps a margin from the edge.
    A fixed width stops her jumping sideways when the bubble closes. */
 #actor[data-mascot="wren"] { display: flex; flex-direction: column-reverse; align-items: center; gap: 6px; width: 280px; padding: 0 24px; }
-#actor[data-mascot="wren"] #bubble { position: relative; max-height: calc(100vh - 260px); overflow-y: auto; animation: wren-bubble-in 0.3s 0.8s backwards; }
+#actor[data-mascot="wren"] #bubble { position: relative; max-height: calc(100vh - 260px); overflow: visible; animation: wren-bubble-in 0.3s 0.8s backwards; }
 #actor[data-mascot="wren"] #bubble::before { content: ''; position: absolute; top: -8px; left: 50%; width: 14px; height: 14px; background: #fff; border-left: 1px solid #9aa0ab; border-top: 1px solid #9aa0ab; transform: translateX(-50%) rotate(45deg); }
 
 /* 70px of rope above a 120x160 pose. */

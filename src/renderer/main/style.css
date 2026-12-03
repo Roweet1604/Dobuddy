@@ -227,3 +227,57 @@ input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var
 @media (prefers-reduced-motion: reduce) {
   .room-art, .room-art * { animation: none !important; }
 }
+
+/* ---------- Repeat, settings sections and the welcome ---------- */
+
+.select {
+  height: 44px; min-width: 0; padding: 0 14px; border: 2px solid var(--purple); border-radius: 22px; background: var(--white);
+  font: inherit; color: inherit;
+}
+#repeat { flex: 0 1 220px; }
+.repeat-days { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; border: 0; }
+.repeat-days label { cursor: pointer; }
+.repeat-days span {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 48px; height: 36px; padding: 0 10px;
+  border: 2px solid var(--purple); border-radius: 18px; background: var(--white); font-size: 13px; font-weight: 600;
+}
+.repeat-days input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.repeat-days input:checked + span { background: var(--purple); color: var(--white); }
+.repeat-days input:focus-visible + span { outline: 3px solid var(--purple); outline-offset: 2px; }
+
+.settings-heading { margin: 14px 0 0; font-size: 17px; color: var(--purple); }
+.setting-note { padding: 0 6px; font-size: 13px; }
+.setting > span small { display: block; font-size: 12px; }
+.setting small.setting-warning { color: #a3261b; font-weight: 600; }
+.setting small.setting-warning:empty { display: none; }
+.setting .select { flex: 0 1 260px; width: 260px; }
+.setting input[type="range"] { flex: 0 1 220px; width: 220px; accent-color: var(--purple); height: 28px; }
+#quiet-times { justify-content: flex-start; min-height: 0; flex-wrap: nowrap; }
+#quiet-times .time-button { flex: 0 1 140px; width: 140px; min-width: 0; }
+#quiet-times.is-off { opacity: 0.5; }
+.setting-buttons { justify-content: flex-start; }
+.data-status, .version { flex-basis: 100%; font-size: 14px; }
+.data-status:empty { display: none; }
+.version { font-weight: 700; }
+.setting-buttons .version { flex-basis: auto; flex: 1; }
+
+.welcome-panel { width: min(480px, calc(100vw - 32px)); }
+.welcome-step { margin-bottom: 2px; font-size: 13px; font-weight: 600; color: var(--purple); }
+.welcome-body { display: flex; flex-direction: column; gap: 12px; margin: 6px 0 4px; }
+.welcome-body input[type="text"], .welcome-body .select { width: 100%; }
+.welcome-text { font-size: 15px; line-height: 1.4; }
+.welcome-buddies { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.welcome-buddy {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border: 3px solid var(--cream);
+  border-radius: 16px; background: var(--white); cursor: pointer;
+}
+.welcome-buddy .mascot-art { height: 80px; }
+.welcome-buddy .mascot-art svg, .welcome-buddy .mascot-art img { height: 72px; }
+.welcome-buddy:has(input:checked) { border-color: var(--yellow); background: var(--cream); }
+.welcome-buddy:has(input:focus-visible) { outline: 3px solid var(--purple); outline-offset: 2px; }
+
+/* Gentle animation (Settings): the room stands still, as with reduced motion. */
+body.gentle .room-art, body.gentle .room-art * { animation: none !important; }
+#volume-value { margin-left: 6px; font-weight: 700; }
+.setting input[type="range"]:disabled { opacity: 0.4; }
+.welcome-body .setting-check { flex-wrap: nowrap; }

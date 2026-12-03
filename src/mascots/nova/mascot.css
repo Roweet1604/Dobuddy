@@ -1,7 +1,7 @@
 /* Explorer at mid-height; bubble below. Side padding keeps a margin from the edge.
    A fixed width stops the explorer jumping sideways when the bubble closes. */
 #actor[data-mascot="nova"] { display: flex; flex-direction: column-reverse; align-items: center; gap: 10px; width: 280px; padding: 0 24px; }
-#actor[data-mascot="nova"] #bubble { position: relative; max-height: calc(100vh - 170px); overflow-y: auto; animation: nova-bubble-in 0.3s 1s backwards; }
+#actor[data-mascot="nova"] #bubble { position: relative; max-height: calc(100vh - 170px); overflow: visible; animation: nova-bubble-in 0.3s 1s backwards; }
 #actor[data-mascot="nova"] #bubble::before { content: ''; position: absolute; top: -8px; left: 50%; width: 14px; height: 14px; background: #fff; border-left: 1px solid #9aa0ab; border-top: 1px solid #9aa0ab; transform: translateX(-50%) rotate(45deg); }
 
 .nova { width: 120px; height: 131px; }

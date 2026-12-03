@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+  <title>Quick add</title>
+  <link rel="stylesheet" href="quickadd.css">
+</head>
+<body>
+  <form id="form" novalidate>
+    <label class="label" for="title">Quick add a task</label>
+    <input id="title" type="text" maxlength="200" placeholder="What do you need to do?" autocomplete="off" autofocus>
+    <div class="row">
+      <select id="when" aria-label="When"></select>
+      <button type="submit" class="btn">Pin it</button>
+    </div>
+    <p id="error" class="error" role="alert"></p>
+    <p class="hint">Enter to add · Esc to close</p>
+  </form>
+  <script src="../main/datetime.js"></script>
+  <script src="quickadd.js"></script>
+</body>
+</html>

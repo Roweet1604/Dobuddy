@@ -1,5 +1,6 @@
-# Builds the Windows installer for a version tag such as v0.1.0 and attaches Dobuddy-Setup.exe to that
-# tag's GitHub Release. The website's download button always points at the newest release's Dobuddy-Setup.exe.
+# Builds the Windows installer for a version tag such as v0.1.0 and attaches it to that tag's GitHub Release:
+#   Dobuddy-Setup.exe           what the website's download button links to (always the newest release)
+#   latest.yml, *.blockmap      what installed copies read to update themselves (electron-updater)
 name: Release
 
 on:
@@ -32,11 +33,15 @@ jobs:
       - run: npm ci
       - run: npm test
 
-      # Builds dist/Dobuddy-Setup.exe. Publishing is done by the next step, not by electron-builder.
+      # Builds dist/Dobuddy-Setup.exe and dist/latest.yml. Publishing is done by the next step, not by electron-builder.
       - run: npx electron-builder --win --publish never
 
       - name: Upload to the GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/Dobuddy-Setup.exe
+          files: |
+            dist/Dobuddy-Setup.exe
+            dist/Dobuddy-Setup.exe.blockmap
+            dist/latest.yml
+          fail_on_unmatched_files: true
           generate_release_notes: true

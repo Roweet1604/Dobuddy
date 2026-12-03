@@ -1,14 +1,15 @@
 // ---------- CONFIG: the only place to change links, version and size ----------
 const CONFIG = {
-  // ⚠ PLACEHOLDER: replace with your GitHub username. Until then every download button shows "Coming soon".
-  githubUser: 'YOUR-GITHUB-USERNAME',
-  repo: 'dobuddy',
-  version: '0.1.0',
+  // While githubUser is a placeholder, every download button shows "Coming soon" instead of a broken link.
+  githubUser: 'Roweet1604',
+  repo: 'Dobuddy',
+  version: '0.1.1',
   // The installer's size, shown next to the buttons.
   size: '116 MB',
   // Points at the newest release, so it never changes between versions.
   get installerUrl() { return `https://github.com/${this.githubUser}/${this.repo}/releases/latest/download/Dobuddy-Setup.exe`; },
   get repoUrl() { return `https://github.com/${this.githubUser}/${this.repo}`; },
+  get issuesUrl() { return `${this.repoUrl}/issues/new/choose`; },
 };
 
 const isPlaceholder = (url) => /YOUR-GITHUB-USERNAME|<|>/.test(url);
@@ -34,10 +35,12 @@ function setUpDownloads() {
   }
   for (const node of document.querySelectorAll('[data-size]')) node.textContent = CONFIG.size;
   for (const node of document.querySelectorAll('[data-version]')) node.textContent = `v${CONFIG.version}`;
-  for (const link of document.querySelectorAll('[data-repo-link]')) {
-    if (isPlaceholder(CONFIG.repoUrl)) continue;
-    link.href = CONFIG.repoUrl;
-    link.hidden = false;
+  // These links also have a working address in the HTML, for when scripts are off.
+  for (const [selector, url] of [['[data-repo-link]', CONFIG.repoUrl], ['[data-issues-link]', CONFIG.issuesUrl]]) {
+    for (const link of document.querySelectorAll(selector)) {
+      if (isPlaceholder(url)) link.hidden = true;
+      else link.href = url;
+    }
   }
 }
 

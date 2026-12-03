@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://roweet1604.github.io/Dobuddy/sitemap.xml

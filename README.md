@@ -1,40 +1,88 @@
 # Dobuddy
 
-A desktop todo app where a mascot reminds you of today's work.
-The main window has three tabs. **Tasks** shows your saved mascot in its room above your task notes.
-**Mascots** lets you pick Acrobat, Bolt, Nova, Wren, Theo or Ohm (each has a Preview button), and
-**Settings** holds your name, snooze, morning summary time and startup. Mascot and settings changes
-apply only when you click Save.
+A little buddy pops up on your screen and tells you what to do today.
+Dobuddy is a free todo app for Windows 10 and 11. No account, and nothing leaves your PC.
 
-**My Avatar** puts your own photo as the face on one of the six bodies. The cropped 256 x 256 photo is kept
-only as `avatar.png` in the app's user data folder (`%APPDATA%\Dobuddy`), never in the project or the
-installer, and it is never uploaded. Each mascot's `head` setting in its `mascot.js` says where the face goes and
-holds its face mask and costume. **Face style** (Natural, Soft cartoon, Strong cartoon) changes only how the photo is
-drawn; the saved photo itself stays as cropped. **Face mode** blends the face into the costume (the default) or
-**Replace head**s it: the whole head is removed and the photo sits on the neck, with a shape, border and size of your choice.
+**[⬇ Download Dobuddy for Windows](https://github.com/Roweet1604/Dobuddy/releases/latest/download/Dobuddy-Setup.exe)**
+ · [Website](https://roweet1604.github.io/Dobuddy/)
+ · [Report a problem](https://github.com/Roweet1604/Dobuddy/issues/new/choose)
+ · [Privacy](PRIVACY.md)
+ · [Changes](CHANGELOG.md)
 
-Wren, Theo and Ohm use art from Kenney's Toon Characters 1 (www.kenney.nl, CC0),
-kept in `assets/mascot-packs/toon`.
+<p>
+  <img src="website/img/shot-tasks.png" alt="The Tasks tab: Theo in a purple room above task notes." width="300">
+  <img src="website/img/shot-reminder.png" alt="A reminder: Theo under a bubble saying Call the dentist about Friday, with Done and Snooze." width="300">
+</p>
 
-## Run it (VS Code terminal)
+## What it does
+
+- **Reminders with a buddy.** When a task is due, your buddy pops up on screen. Click **Done**, or **Snooze** and
+  it comes back later. Each morning it shows a summary of today's and overdue tasks.
+- **Six buddies, or your own face.** Acrobat, Bolt, Nova, Wren, Theo and Ohm. **My Avatar** puts your photo on any
+  of them, blended into the costume or replacing the whole head.
+- **Repeating tasks:** every day, weekdays, every week, or the days you choose.
+- **Quiet hours and pause:** no reminders between set times, or for an hour from the tray menu.
+- **Quick add:** press **Ctrl + Alt + Shift + T** anywhere to add a task (changeable in Settings).
+- **Your choice of screen** on a PC with more than one.
+- **Export, import and backups** of your tasks.
+- **Sound** on or off with a volume, and a **gentle animation** option.
+- **Updates itself** from GitHub, once a day at most (can be turned off).
+
+## Install
+
+1. [Download `Dobuddy-Setup.exe`](https://github.com/Roweet1604/Dobuddy/releases/latest/download/Dobuddy-Setup.exe).
+2. Open it from your Downloads folder. Dobuddy installs and opens.
+3. If Windows shows a blue **"Windows protected your PC"** box, click **More info**, then **Run anyway**.
+   This is because Dobuddy is new and not yet code-signed, so Windows does not recognise it yet.
+
+Closing the window keeps Dobuddy in the tray, by the clock, so reminders still arrive. To quit, right-click the tray
+icon and choose **Quit**.
+
+**Uninstall:** Settings → Apps → Installed apps → Dobuddy → ⋯ → Uninstall. Your tasks stay in `%APPDATA%\Dobuddy`
+in case you reinstall; delete that folder to remove them too.
+
+## How reminders behave
+
+| Situation | What happens |
+|---|---|
+| Task is due | Your buddy appears with Done and Snooze, and a soft chime (changeable) |
+| Snooze | Returns after 10 minutes (changeable) |
+| No response for 60 seconds | Hides and retries after 5 minutes, 3 tries in total |
+| PC locked or asleep | Waits, then shows what was missed |
+| Quiet hours, or paused from the tray | Waits until they end |
+| First check after 07:00 (changeable) | Summary of today's and overdue tasks |
+| Repeating task not finished | Moves to the next day it repeats on |
+
+The app used to be called Mascot Todo. On the first launch after the rename, if `%APPDATA%\Dobuddy` has no data yet,
+everything in `%APPDATA%\Mascot Todo` (tasks, settings, `avatar.png`) is copied there once.
+
+If something goes wrong, Dobuddy shows a short message and writes details to `%APPDATA%\Dobuddy\logs\dobuddy.log`.
+Settings → **Open logs folder** opens it, to attach to a [bug report](https://github.com/Roweet1604/Dobuddy/issues/new/choose).
+
+## For developers
 
 Needs Node.js. Open this folder in VS Code, then press Ctrl + ` for the terminal.
 
-    npm install --save-dev electron electron-builder
+    npm install
     npm test
     npm start
 
 To check the overlay, click **Test reminder** in the Settings tab.
-Closing the window keeps the app in the tray. Quit from the tray icon's menu.
 
-## Build the installer
+**My Avatar:** the cropped 256 x 256 photo is kept only as `avatar.png` in the app's user data folder, never in the
+project or the installer. Each mascot's `head` setting in its `mascot.js` says where the face goes and holds its face
+mask and costume.
+
+Wren, Theo and Ohm use art from Kenney's Toon Characters 1 (www.kenney.nl, CC0), kept in `assets/mascot-packs/toon`.
+
+### Build the installer
 
     npm run dist
 
-The installer, `Dobuddy-Setup.exe`, appears in the `dist` folder. It is unsigned, so Windows
-may show a SmartScreen warning.
+The installer, `Dobuddy-Setup.exe`, and `latest.yml` (read by installed copies to update) appear in `dist`.
+It is unsigned, so Windows may show a SmartScreen warning.
 
-## Website and releases
+### Website and releases
 
 `website/` is the one-page download site (plain HTML, CSS and JS; open `website/index.html` to preview it).
 Download links, version and size are set in the `CONFIG` block at the top of `website/script.js`.
@@ -45,29 +93,19 @@ It is never packed into the installer.
     npx electron scripts/make-icon.js   remakes icon.ico and the tray icons from assets/icons/icon-512.png
 
 `.github/workflows/pages.yml` publishes `website/` to GitHub Pages on every push to `main`.
-`.github/workflows/release.yml` builds `Dobuddy-Setup.exe` for a tag such as `v0.1.0` (it must match the version in
-`package.json`) and attaches it to that GitHub Release.
+`.github/workflows/release.yml` builds the installer for a tag such as `v0.1.0` (it must match the version in
+`package.json`) and attaches `Dobuddy-Setup.exe`, its `.blockmap` and `latest.yml` to that GitHub Release.
 
-## How reminders behave
+### Folders
 
-| Situation | What happens |
-|---|---|
-| Task is due | Mascot appears with Done and Snooze |
-| Snooze | Returns after 10 minutes (changeable) |
-| No response for 60 seconds | Hides and retries after 5 minutes, 3 tries in total |
-| PC locked or asleep | Waits, then shows what was missed |
-| First check after 07:00 (changeable) | Summary of today's and overdue tasks |
-| Daily task not finished | Moves to the next day |
-
-The app used to be called Mascot Todo. On the first launch after the rename, if `%APPDATA%\Dobuddy` does not
-exist yet, everything in `%APPDATA%\Mascot Todo` (tasks, settings, `avatar.png`) is copied there once.
-
-## Folders
-
-    src/core      tasks, reminders, saving, data folder migration (no screen code)
-    src/main      Electron app, tray, windows
-    src/renderer  main window and overlay
+    src/core      tasks, reminders, repeats, quiet hours, saving, export and backups, the log (no screen code)
+    src/main      Electron app, tray, windows, updates
+    src/renderer  main window, overlay and quick add box
     src/mascots   one folder per mascot
-    test          tests for src/core, the task board and the build file list
+    test          tests for src/core, the task board and the build settings
     website       the download site
     tools         scripts that build the site's images
+
+## License
+
+[MIT](LICENSE). The Kenney character art is CC0.

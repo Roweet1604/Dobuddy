@@ -55,10 +55,26 @@ for (const tab of tabs) {
 
 // ---------- Task form ----------
 
+// The repeat list, and the day boxes shown for "Choose days".
+function setRepeat(repeat, days = []) {
+  $('repeat').value = ['daily', 'weekdays', 'weekly', 'custom'].includes(repeat) ? repeat : 'none';
+  for (const box of $('repeat-days').querySelectorAll('input')) box.checked = days.includes(Number(box.value));
+  $('repeat-days').hidden = $('repeat').value !== 'custom';
+}
+
+const chosenDays = () => [...$('repeat-days').querySelectorAll('input:checked')].map((box) => Number(box.value));
+
+// Choosing days starts with the due date's weekday ticked.
+$('repeat').addEventListener('change', () => {
+  const custom = $('repeat').value === 'custom';
+  if (custom && chosenDays().length === 0) setRepeat('custom', [new Date(dueMs).getDay()]);
+  $('repeat-days').hidden = !custom;
+});
+
 function resetForm() {
   editingId = null;
   $('title').value = '';
-  $('daily').checked = false;
+  setRepeat('none');
   const nextHour = new Date();
   nextHour.setHours(nextHour.getHours() + 1, 0, 0, 0);
   setDue(nextHour.getTime());
@@ -72,7 +88,7 @@ function startEdit(task) {
   editingId = task.id;
   $('title').value = task.title;
   setDue(task.due);
-  $('daily').checked = task.repeat === 'daily';
+  setRepeat(task.repeat, task.repeatDays);
   $('submit').textContent = 'Save';
   $('cancel').hidden = false;
   $('error').textContent = '';
@@ -106,7 +122,8 @@ $('task-form').addEventListener('submit', async (event) => {
   const input = {
     title: $('title').value,
     due: new Date($('due').value).getTime(),
-    repeat: $('daily').checked ? 'daily' : 'none',
+    repeat: $('repeat').value,
+    repeatDays: chosenDays(),
   };
   const request = editingId ? window.api.updateTask(editingId, input) : window.api.addTask(input);
   if (await apply(request)) resetForm();
@@ -153,23 +170,28 @@ $('due-button').addEventListener('click', () => {
   });
 });
 
-function setDayStart(value) {
-  $('day-start').value = value;
-  $('day-start-button').textContent = window.datetime.formatTime(window.datetime.timeToParts(value));
+// A time setting: a hidden field with the 'HH:MM' value, and a button showing it that opens the wheel picker.
+function setTimeSetting(id, value) {
+  $(id).value = value;
+  $(`${id}-button`).textContent = window.datetime.formatTime(window.datetime.timeToParts(value));
 }
 
-// The morning summary time is still saved only through the Save bar.
-$('day-start-button').addEventListener('click', () => {
-  window.picker.open({
-    title: 'Morning summary at',
-    opener: $('day-start-button'),
-    columns: timeColumns(window.datetime.timeToParts($('day-start').value)),
-    onSet: ([hour, minute, pm]) => {
-      setDayStart(window.datetime.partsToTime({ hour: hour + 1, minute, pm: pm === 1 }));
-      onSettingsEdit();
-    },
+const setDayStart = (value) => setTimeSetting('day-start', value);
+
+// These times are still saved only through the Save bar.
+for (const [id, title] of [['day-start', 'Morning summary at'], ['quiet-start', 'Quiet hours from'], ['quiet-end', 'Quiet hours until']]) {
+  $(`${id}-button`).addEventListener('click', () => {
+    window.picker.open({
+      title,
+      opener: $(`${id}-button`),
+      columns: timeColumns(window.datetime.timeToParts($(id).value)),
+      onSet: ([hour, minute, pm]) => {
+        setTimeSetting(id, window.datetime.partsToTime({ hour: hour + 1, minute, pm: pm === 1 }));
+        onSettingsEdit();
+      },
+    });
   });
-});
+}
 
 // ---------- Note menu (Edit, Delete) ----------
 
@@ -299,8 +321,32 @@ function renderRoom(view) {
   $('room-next').title = view.next ? view.next.title : '';
 }
 
+// The parts of Settings that come from the app itself rather than from saved settings.
+function renderAppInfo() {
+  const info = state.app || {};
+  setText('version', info.version ? `Dobuddy ${info.version}${info.packaged ? '' : ' (development)'}` : '');
+  $('restart-update').hidden = !info.updateReady;
+  $('restart-update').textContent = info.updateReady ? `Restart to update to ${info.updateReady}` : 'Restart to update';
+  const shortcut = info.shortcut;
+  setText('shortcut-status', shortcut && !shortcut.off && !shortcut.ok ? `${shortcut.label} is in use by another app. Choose another.` : '');
+  document.body.classList.toggle('gentle', Boolean(state.settings.gentleMotion));
+}
+
+// Sound can be changed from the tray (Mute / Unmute) as well as here. The box follows it, unless it was
+// changed here and not saved yet.
+function followSound(before, after) {
+  if (before.soundEnabled === undefined || before.soundEnabled === after.soundEnabled) return;
+  if ($('sound').checked !== before.soundEnabled) return;
+  $('sound').checked = after.soundEnabled;
+  showVolume();
+  showSaveState();
+}
+
 function render(next) {
+  const before = state.settings;
   state = next;
+  followSound(before, state.settings);
+  renderAppInfo();
   const view = window.board.build(state.tasks, Date.now());
   renderRoom(view);
   markSavedMascot();
@@ -387,6 +433,29 @@ function renderSettings() {
   $('snooze').value = state.settings.snoozeMinutes;
   setDayStart(state.settings.dayStartTime);
   $('startup').checked = state.settings.startWithWindows;
+  $('quiet').checked = state.settings.quietHoursEnabled;
+  setTimeSetting('quiet-start', state.settings.quietStart);
+  setTimeSetting('quiet-end', state.settings.quietEnd);
+  $('quiet-times').classList.toggle('is-off', !state.settings.quietHoursEnabled);
+  $('sound').checked = state.settings.soundEnabled;
+  $('volume').value = state.settings.soundVolume;
+  showVolume();
+  $('gentle').checked = state.settings.gentleMotion;
+  $('quick-add-key').value = state.settings.quickAddKey;
+  $('updates').checked = state.settings.checkForUpdates;
+  fillScreens(state.settings.buddyScreen);
+}
+
+// The screens connected now. The list is fetched each time Settings is filled in, as screens come and go.
+async function fillScreens(saved) {
+  const choices = await window.api.listScreens();
+  $('buddy-screen').replaceChildren(...choices.map(({ value, label }) => {
+    const option = el('option', '', label);
+    option.value = value;
+    return option;
+  }));
+  $('buddy-screen').value = saved;
+  showSaveState($('settings-status').textContent === 'Saved' ? 'Saved' : '');
 }
 
 // Settings and the mascot choice change only on Save. The regular refresh never touches this form,
@@ -404,6 +473,15 @@ function formSettings() {
     snoozeMinutes: $('snooze').value,
     dayStartTime: $('day-start').value,
     startWithWindows: $('startup').checked,
+    quietHoursEnabled: $('quiet').checked,
+    quietStart: $('quiet-start').value,
+    quietEnd: $('quiet-end').value,
+    buddyScreen: $('buddy-screen').value || state.settings.buddyScreen,
+    soundEnabled: $('sound').checked,
+    soundVolume: Number($('volume').value),
+    gentleMotion: $('gentle').checked,
+    quickAddKey: $('quick-add-key').value,
+    checkForUpdates: $('updates').checked,
   };
 }
 
@@ -422,7 +500,9 @@ function dirtyParts() {
     settings: form.userName !== saved.userName
       || form.snoozeMinutes !== String(saved.snoozeMinutes)
       || form.dayStartTime !== saved.dayStartTime
-      || form.startWithWindows !== saved.startWithWindows,
+      || form.startWithWindows !== saved.startWithWindows
+      || ['quietHoursEnabled', 'quietStart', 'quietEnd', 'buddyScreen', 'soundEnabled', 'soundVolume', 'gentleMotion',
+        'quickAddKey', 'checkForUpdates'].some((name) => form[name] !== saved[name]),
   };
 }
 
@@ -437,8 +517,16 @@ function showSaveState(message = '') {
   $('tab-settings').querySelector('.dot').hidden = !parts.settings;
 }
 
+// The volume shows its value, and rests while sound is off.
+function showVolume() {
+  $('volume-value').textContent = `${$('volume').value}%`;
+  $('volume').disabled = !$('sound').checked;
+}
+
 function onSettingsEdit() {
+  showVolume();
   $('settings-error').textContent = '';
+  $('quiet-times').classList.toggle('is-off', !$('quiet').checked);
   showSaveState();
 }
 
@@ -463,13 +551,36 @@ function discardSettings() {
   showSaveState();
 }
 
-for (const id of ['user-name', 'snooze', 'startup']) {
+for (const id of ['user-name', 'snooze', 'startup', 'quiet', 'buddy-screen', 'sound', 'volume', 'gentle', 'quick-add-key', 'updates']) {
   $(id).addEventListener('input', onSettingsEdit);
   $(id).addEventListener('change', onSettingsEdit);
 }
 $('save').addEventListener('click', saveSettings);
 $('discard').addEventListener('click', discardSettings);
 $('test').addEventListener('click', () => window.api.testReminder());
+
+// ---------- Your data, updates and help ----------
+
+// Runs a data action and shows its message. These happen straight away, not through the Save bar.
+async function dataAction(request) {
+  $('data-status').classList.remove('error');
+  $('data-status').textContent = 'Working…';
+  const result = await request;
+  if (result.canceled) {
+    $('data-status').textContent = '';
+    return;
+  }
+  $('data-status').textContent = result.error || result.message || '';
+  $('data-status').classList.toggle('error', Boolean(result.error));
+  if (result.state) render(result.state);
+}
+
+$('export').addEventListener('click', () => dataAction(window.api.exportTasks()));
+$('import').addEventListener('click', () => dataAction(window.api.importTasks()));
+$('backup').addEventListener('click', () => dataAction(window.api.backUp()));
+$('open-backups').addEventListener('click', () => window.api.openBackupsFolder());
+$('open-logs').addEventListener('click', () => window.api.openLogsFolder());
+$('restart-update').addEventListener('click', () => window.api.restartToUpdate());
 
 renderMascotCards();
 window.api.onState(render);
@@ -478,5 +589,12 @@ Promise.all([window.api.getState(), window.api.getAvatarPhoto()]).then(([first, 
   render(first);
   renderSettings();
   showSaveState();
+  if (!first.settings.welcomeDone) {
+    window.welcome.open(first, (result) => {
+      render(result);
+      renderSettings();
+      showSaveState();
+    });
+  }
 });
 resetForm();

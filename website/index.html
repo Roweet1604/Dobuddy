@@ -6,9 +6,22 @@
   <title>Dobuddy: a todo app with a buddy who reminds you</title>
   <meta name="description" content="Dobuddy is a free Windows todo app. A little buddy pops up on your screen and tells you what to do today. No account, nothing uploaded.">
   <meta name="theme-color" content="#4b2a8c">
+  <link rel="canonical" href="https://roweet1604.github.io/Dobuddy/">
+  <!-- Link previews. Crawlers do not run script.js, so these use the full published address. -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Dobuddy">
+  <meta property="og:site_name" content="Dobuddy">
+  <meta property="og:url" content="https://roweet1604.github.io/Dobuddy/">
+  <meta property="og:title" content="Dobuddy: a todo app with a buddy who reminds you">
   <meta property="og:description" content="A little buddy pops up on your screen and tells you what to do today. Free for Windows 10 and 11.">
+  <meta property="og:image" content="https://roweet1604.github.io/Dobuddy/img/shot-reminder.png">
+  <meta property="og:image:width" content="450">
+  <meta property="og:image:height" content="438">
+  <meta property="og:image:alt" content="Theo, a cartoon buddy, under a reminder bubble saying Call the dentist about Friday, with Done and Snooze buttons.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Dobuddy: a todo app with a buddy who reminds you">
+  <meta name="twitter:description" content="A little buddy pops up on your screen and tells you what to do today. Free for Windows 10 and 11.">
+  <meta name="twitter:image" content="https://roweet1604.github.io/Dobuddy/img/shot-reminder.png">
+  <meta name="twitter:image:alt" content="Theo, a cartoon buddy, under a reminder bubble saying Call the dentist about Friday, with Done and Snooze buttons.">
   <link rel="icon" href="img/dobuddy-icon.svg" type="image/svg+xml">
   <link rel="icon" href="img/icon-512.png" type="image/png" sizes="512x512">
   <link rel="apple-touch-icon" href="img/icon-512.png">
@@ -50,16 +63,13 @@
 
       <!-- A demo of the reminder: Ohm hops in the room and the bubble works like the real one. -->
       <div class="stage" aria-label="Example reminder from Ohm">
-        <svg class="stage-window" viewBox="0 0 150 130" aria-hidden="true">
-          <rect x="4" y="4" width="142" height="122" rx="18" fill="#111111" stroke="#fff2cc" stroke-width="8"/>
-          <path d="M75 4v122M4 65h142" stroke="#fff2cc" stroke-width="5"/>
-          <circle cx="38" cy="34" r="15" fill="#ffd21f"/>
-          <circle cx="113" cy="30" r="2.5" fill="#ffffff"/>
-          <circle cx="103" cy="98" r="2.5" fill="#ffffff"/>
-          <circle cx="30" cy="104" r="2.5" fill="#ffffff"/>
-        </svg>
         <div class="stage-floor" aria-hidden="true"></div>
         <div class="stage-rug" aria-hidden="true"></div>
+        <!-- The plant from the app's room. -->
+        <svg class="stage-plant" viewBox="0 0 76 108" aria-hidden="true">
+          <path d="M22 74c-34-30-24-70-4-74 4 24 8 40 4 74zm4 0c4-44 28-58 44-52-4 28-20 44-44 52z" fill="#6fc28b"/>
+          <path d="M0 66h50l-8 40h-34z" fill="#111111"/>
+        </svg>
         <div class="bubble" id="demo-bubble" role="status">
           <p class="bubble-hi">Hey Sam!</p>
           <p class="bubble-line" id="demo-line">Hey, quick thing for you.</p>
@@ -80,7 +90,7 @@
         <li class="card step">
           <span class="step-num" aria-hidden="true">1</span>
           <h3>Add your tasks</h3>
-          <p>Pin a task, pick a day and time, and tick <b>Repeat daily</b> for things you do every day.</p>
+          <p>Pin a task and pick a day and time. Repeat it every day, on weekdays, every week or on the days you choose.</p>
           <div class="mini-note" aria-hidden="true"><b>Water the plants</b><span>8:15 PM, daily</span></div>
         </li>
         <li class="card step">
@@ -211,7 +221,7 @@
           <ul class="ticks">
             <li>No account, no sign-in, no email.</li>
             <li>Your tasks, settings and photo are saved only on your own computer.</li>
-            <li>Nothing is uploaded, and Dobuddy works without the internet.</li>
+            <li>Nothing is uploaded, and Dobuddy works without the internet. Its only connection is a daily update check, which you can turn off.</li>
           </ul>
         </div>
       </div>
@@ -234,16 +244,28 @@
           <p>Your buddy appears on top of other windows but doesn't take the keyboard away from what you are doing. If you don't answer, it hides after a minute and tries again later, three times in total.</p>
         </details>
         <details>
+          <summary>Can I stop reminders for a while?</summary>
+          <p>Yes. Set <b>Quiet hours</b> in Settings, for example 22:00 to 07:00, or right-click the tray icon and choose <b>Pause reminders for 1 hour</b>. Reminders wait and come afterwards.</p>
+        </details>
+        <details>
+          <summary>Can I add a task without opening the app?</summary>
+          <p>Press <b>Ctrl + Alt + Shift + T</b> anywhere, type the task, and press Enter. You can change or turn off the shortcut in Settings.</p>
+        </details>
+        <details>
           <summary>Where are my tasks saved?</summary>
-          <p>In <code>%APPDATA%\Dobuddy</code> on your PC. Nothing is sent anywhere.</p>
+          <p>In <code>%APPDATA%\Dobuddy</code> on your PC. Nothing is sent anywhere. Settings has <b>Export tasks</b>, <b>Import tasks</b> and <b>Back up now</b>.</p>
         </details>
         <details>
           <summary>How do I update to a new version?</summary>
-          <p>Download the installer again and run it. Your tasks and settings are kept.</p>
+          <p>Dobuddy checks for updates once a day, downloads them quietly and offers <b>Restart to update</b>. You can turn this off in Settings, and download the installer again whenever you like. Your tasks and settings are kept.</p>
         </details>
         <details>
           <summary>It used to be called Mascot Todo. Are my tasks still there?</summary>
           <p>Yes. The first time Dobuddy starts, it copies your Mascot Todo tasks, settings and photo across.</p>
+        </details>
+        <details>
+          <summary>Something is not working. Where do I tell you?</summary>
+          <p><a data-issues-link href="https://github.com/Roweet1604/Dobuddy/issues/new/choose">Report a problem on GitHub</a>. Say what you did, what you expected and what happened. Settings has an <b>Open logs folder</b> button; attaching <code>dobuddy.log</code> from there helps a lot.</p>
         </details>
         <details>
           <summary>Why does Windows warn me when I install it?</summary>
@@ -257,13 +279,14 @@
     <div class="footer-brand">
       <img src="img/dobuddy-icon.svg" alt="" width="48" height="48">
       <div>
-        <p><b>Dobuddy</b> <span data-version>0.1.0</span></p>
+        <p><b>Dobuddy</b> <span data-version>v0.1.1</span></p>
         <p>Made by Rohit.</p>
       </div>
     </div>
     <div class="footer-links">
       <a class="btn btn-yellow btn-small" data-download href="#install"><span data-download-label>Download for Windows</span></a>
-      <a data-repo-link href="#" hidden>Source on GitHub</a>
+      <a data-repo-link href="https://github.com/Roweet1604/Dobuddy">Source on GitHub</a>
+      <a data-issues-link href="https://github.com/Roweet1604/Dobuddy/issues/new/choose">Report a problem</a>
     </div>
     <p class="credits">
       Wren, Theo and Ohm are from <a href="https://www.kenney.nl/assets/toon-characters-1">Toon Characters 1 by Kenney</a> (CC0).

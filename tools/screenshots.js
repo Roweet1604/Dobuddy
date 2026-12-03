@@ -13,6 +13,14 @@ const root = path.join(__dirname, '..');
 const out = path.join(root, 'website/img');
 const MINUTE = 60 * 1000;
 
+// The app still holds files in its folder while it quits, so each run also removes the folders of earlier runs.
+for (const old of fs.readdirSync(os.tmpdir()).filter((name) => name.startsWith('dobuddy-shots-'))) {
+  try {
+    fs.rmSync(path.join(os.tmpdir(), old), { recursive: true, force: true });
+  } catch {
+    // Still in use; the next run tries again.
+  }
+}
 const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'dobuddy-shots-'));
 app.setPath('userData', userData);
 
@@ -60,7 +68,8 @@ async function windowTitled(title) {
 }
 
 // Captures the whole page, or everything the elements matching selector cover, with some room around it.
-async function save(win, name, selector, pad = 0) {
+// solid names an element that must come out fully opaque at its centre; the capture is retried until it does.
+async function save(win, name, selector, pad = 0, solid = null) {
   let rect;
   if (selector) {
     rect = await win.webContents.executeJavaScript(`(() => {
@@ -76,9 +85,29 @@ async function save(win, name, selector, pad = 0) {
     const y = Math.max(0, Math.floor(rect.y - pad));
     rect = { x, y, width: Math.ceil(rect.width + 2 * pad), height: Math.ceil(rect.height + 2 * pad) };
   }
-  const image = await win.webContents.capturePage(rect);
+  let image = await win.webContents.capturePage(rect);
+  for (let tries = 0; solid && tries < 20 && !(await isOpaque(win, image, rect, solid)); tries++) {
+    win.webContents.invalidate();
+    await wait(400);
+    image = await win.webContents.capturePage(rect);
+  }
   fs.writeFileSync(path.join(out, `shot-${name}.png`), image.toPNG());
   console.log(`shot-${name}.png ${image.getSize().width} x ${image.getSize().height}`);
+}
+
+// The transparent overlay sometimes gives a frame that is not fully painted, which looks faded.
+async function isOpaque(win, image, rect, selector) {
+  const centre = await win.webContents.executeJavaScript(`(() => {
+    const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  })()`);
+  const { width, height } = image.getSize();
+  const scale = width / rect.width;
+  const x = Math.round((centre.x - rect.x) * scale);
+  const y = Math.round((centre.y - rect.y) * scale);
+  if (x < 0 || y < 0 || x >= width || y >= height) return true;
+  // BGRA, 4 bytes a pixel.
+  return image.toBitmap()[(y * width + x) * 4 + 3] === 255;
 }
 
 async function click(win, selector) {
@@ -92,11 +121,7 @@ async function run() {
   main.setContentSize(560, 720);
   main.center();
 
-  // Let Theo walk in with the dentist reminder.
-  await wait(6000);
-  await save(overlay, 'reminder', '#actor, #actor *', 16);
-
-  await wait(500);
+  await wait(2000);
   await save(main, 'tasks');
   await click(main, '#tab-mascots');
   await save(main, 'mascots');
@@ -105,6 +130,12 @@ async function run() {
   await save(main, 'my-avatar', '.avatar-card', 6);
   await click(main, '#tab-settings');
   await save(main, 'settings');
+
+  // Theo has walked in with the dentist reminder by now. It stays up for a minute. The main window is hidden
+  // first, because a window over the overlay leaves parts of the capture faded.
+  main.hide();
+  await wait(1500);
+  await save(overlay, 'reminder', '#actor, #actor *', 16, '#bubble');
 }
 
 fs.writeFileSync(path.join(userData, 'data.json'), JSON.stringify(sampleData(), null, 2));
@@ -115,7 +146,6 @@ app.whenReady().then(() => {
     process.exitCode = 1;
   }).finally(() => app.quit());
 });
-app.on('quit', () => fs.rmSync(userData, { recursive: true, force: true, maxRetries: 5 }));
 
 // The app itself, unchanged, reading the sample folder above.
 require('../src/main/main.js');

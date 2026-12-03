@@ -3,12 +3,24 @@ body { font: 14px system-ui, sans-serif; color: #1d2129; }
 [hidden] { display: none !important; }
 /* Layout and bubble position belong to each mascot. Only the bubble catches the mouse, so empty areas stay click-through. */
 #actor { position: absolute; pointer-events: none; }
-#bubble { pointer-events: auto; width: 280px; box-sizing: border-box; background: #fff; border: 1px solid #9aa0ab; border-radius: 12px; padding: 14px; }
+#bubble { pointer-events: auto; width: 280px; box-sizing: border-box; background: #fff; border: 1px solid #9aa0ab; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; }
+/* The bubble fits its content. Only a long summary list scrolls, inside it, so the bubble's tail (drawn just outside it) is never clipped. */
+#bubble > * { flex-shrink: 0; }
 #greeting { margin: 0 0 4px; color: #0f6e56; font-weight: 600; overflow-wrap: anywhere; }
 #line { margin: 0 0 6px; color: #5b6270; font-style: italic; overflow-wrap: anywhere; }
 #heading { margin: 0 0 8px; font-weight: 600; overflow-wrap: anywhere; }
-#list { margin: 0 0 8px; padding: 0; list-style: none; }
+#list { margin: 0 0 8px; padding: 0; list-style: none; flex-shrink: 1; min-height: 0; overflow-y: auto; }
 #list li { padding: 4px 0; border-top: 1px solid #e3e5ea; overflow-wrap: anywhere; }
 #buttons { display: flex; gap: 8px; }
 button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid #c8ccd4; background: #fff; cursor: pointer; }
 button.primary { background: #0f6e56; border-color: #0f6e56; color: #fff; }
+
+/* Gentle animation (Settings), or reduced motion turned on in Windows: no drops, walks, swings or spins.
+   Mascots stand where their entrances end, and the whole actor fades in instead. */
+body.gentle #mascot, body.gentle #mascot *, body.gentle #bubble { animation: none !important; transition: none !important; }
+body.gentle #actor:not([hidden]) { animation: gentle-in 0.4s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  #mascot, #mascot *, #bubble { animation: none !important; transition: none !important; }
+  #actor:not([hidden]) { animation: gentle-in 0.4s ease-out; }
+}
+@keyframes gentle-in { from { opacity: 0; } to { opacity: 1; } }

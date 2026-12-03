@@ -1,8 +1,11 @@
 const { randomUUID } = require('node:crypto');
 const { dayKey, atTime, addDay } = require('./dates');
 const {
-  MASCOTS, AVATAR_BASES, AVATAR_STYLES, AVATAR_MODES, AVATAR_SHAPES, AVATAR_BORDERS, AVATAR_HEAD_SIZE,
+  MASCOTS, AVATAR_BASES, AVATAR_STYLES, AVATAR_MODES, AVATAR_SHAPES, AVATAR_BORDERS, AVATAR_HEAD_SIZE, QUICK_ADD_KEYS,
 } = require('./store');
+const { daysOf, isRepeating, onOrAfter, nextAfter, cleanRepeat } = require('./repeat');
+const { TIME, isMuted } = require('./quiet');
+const { SCREEN_CHOICE } = require('./screens');
 
 const MINUTE = 60 * 1000;
 const LATE_AFTER = 2 * MINUTE;
@@ -20,11 +23,15 @@ function createEngine({ store, emit, now = Date.now }) {
 
   const find = (id) => data.tasks.find((t) => t.id === id);
 
-  function cleanInput({ title, due, repeat }) {
+  // A task that repeats on some days only starts on the first of those days.
+  function cleanInput({ title, due, repeat, repeatDays }) {
     const text = String(title ?? '').trim();
     if (!text) throw new Error('Enter a task name');
     if (!Number.isFinite(due)) throw new Error('Choose a date and time');
-    return { title: text.slice(0, 200), due, repeat: repeat === 'daily' ? 'daily' : 'none' };
+    const clean = { title: text.slice(0, 200), due, ...cleanRepeat(repeat, repeatDays) };
+    const days = daysOf(clean);
+    if (days) clean.due = onOrAfter(due, days);
+    return clean;
   }
 
   // Removes the reminder on screen if it belongs to this task.
@@ -54,7 +61,7 @@ function createEngine({ store, emit, now = Date.now }) {
     if (!task) return;
     const clean = cleanInput(input);
     const timeChanged = clean.due !== task.due;
-    const reopened = task.done && clean.repeat === 'daily';
+    const reopened = task.done && isRepeating(clean);
     Object.assign(task, clean);
     if (timeChanged || reopened) {
       Object.assign(task, { remindAt: task.due, ignoredCount: 0, done: false, doneAt: null });
@@ -78,10 +85,10 @@ function createEngine({ store, emit, now = Date.now }) {
   function completeTask(id) {
     const task = find(id);
     if (!task || task.done) return;
-    if (task.repeat === 'daily') {
+    if (isRepeating(task)) {
       if (isDoneToday(task)) return;
-      let next = addDay(task.due);
-      while (next <= now()) next = addDay(next);
+      let next = nextAfter(task);
+      while (next <= now()) next = nextAfter(task, next);
       Object.assign(task, { due: next, remindAt: next });
     } else {
       task.done = true;
@@ -136,6 +143,26 @@ function createEngine({ store, emit, now = Date.now }) {
       throw new Error(`Head size must be a whole number from ${AVATAR_HEAD_SIZE.min} to ${AVATAR_HEAD_SIZE.max}`);
     }
     if (typeof input.startWithWindows !== 'boolean') throw new Error('Start with Windows must be on or off');
+    // Settings added later. Each one left out stays as it is.
+    const onOff = (name, label) => {
+      const value = kept(name);
+      if (typeof value !== 'boolean') throw new Error(`${label} must be on or off`);
+      return value;
+    };
+    const checkForUpdates = onOff('checkForUpdates', 'Check for updates');
+    const quietHoursEnabled = onOff('quietHoursEnabled', 'Quiet hours');
+    const quietStart = kept('quietStart');
+    const quietEnd = kept('quietEnd');
+    if (!TIME.test(quietStart) || !TIME.test(quietEnd)) throw new Error('Enter quiet hours as times, like 22:00 and 07:00');
+    const quickAddKey = kept('quickAddKey');
+    if (!Object.hasOwn(QUICK_ADD_KEYS, quickAddKey)) throw new Error('Choose a quick add shortcut');
+    const buddyScreen = kept('buddyScreen');
+    if (typeof buddyScreen !== 'string' || !SCREEN_CHOICE.test(buddyScreen)) throw new Error('Choose a screen for your buddy');
+    const soundEnabled = onOff('soundEnabled', 'Sound');
+    const soundVolume = Number(kept('soundVolume'));
+    if (!Number.isInteger(soundVolume) || soundVolume < 0 || soundVolume > 100) throw new Error('Volume must be a whole number from 0 to 100');
+    const gentleMotion = onOff('gentleMotion', 'Gentle animation');
+    const welcomeDone = onOff('welcomeDone', 'Welcome');
 
     Object.assign(data.settings, {
       snoozeMinutes: snooze,
@@ -149,19 +176,29 @@ function createEngine({ store, emit, now = Date.now }) {
       avatarShape,
       avatarBorder,
       avatarHeadSize,
+      checkForUpdates,
+      quietHoursEnabled,
+      quietStart,
+      quietEnd,
+      quickAddKey,
+      buddyScreen,
+      soundEnabled,
+      soundVolume,
+      gentleMotion,
+      welcomeDone,
     });
     store.save();
   }
 
-  // An unfinished daily task from an earlier day moves to today.
-  function rollDailyTasks(time) {
+  // An unfinished repeating task from an earlier day moves to the next day it falls on, from today.
+  function rollRepeatingTasks(time) {
     let changed = false;
     for (const task of data.tasks) {
-      if (task.repeat !== 'daily' || active?.taskId === task.id) continue;
+      if (!isRepeating(task) || active?.taskId === task.id) continue;
       if (task.due >= atTime(time, 0, 0)) continue;
       const old = new Date(task.due);
-      const today = atTime(time, old.getHours(), old.getMinutes());
-      Object.assign(task, { due: today, remindAt: today, ignoredCount: 0 });
+      const next = onOrAfter(atTime(time, old.getHours(), old.getMinutes()), daysOf(task));
+      Object.assign(task, { due: next, remindAt: next, ignoredCount: 0 });
       changed = true;
     }
     if (changed) store.save();
@@ -204,7 +241,14 @@ function createEngine({ store, emit, now = Date.now }) {
       return;
     }
 
-    rollDailyTasks(time);
+    rollRepeatingTasks(time);
+
+    // Quiet hours and a pause only hold reminders back. They come once it is over.
+    if (data.pausedUntil !== null && time >= data.pausedUntil) {
+      data.pausedUntil = null;
+      store.save();
+    }
+    if (isMuted(time, data.settings, data.pausedUntil)) return;
 
     const [hours, minutes] = data.settings.dayStartTime.split(':').map(Number);
     if (data.lastSummaryDate !== dayKey(time) && time >= atTime(time, hours, minutes)) {
@@ -261,16 +305,44 @@ function createEngine({ store, emit, now = Date.now }) {
     }
   }
 
+  // Holds reminders back for a while. The reminder on screen, if any, goes away and comes back afterwards.
+  function pause(minutes) {
+    data.pausedUntil = now() + minutes * MINUTE;
+    store.save();
+    if (active) {
+      active = null;
+      emit('reminderCancelled', { closesReminder: true });
+    }
+  }
+
+  function resume() {
+    data.pausedUntil = null;
+    store.save();
+  }
+
+  // Mute or Unmute from the tray: saved straight away, everything else kept as it is.
+  function setSound(enabled) {
+    saveSettings({ ...data.settings, soundEnabled: enabled });
+  }
+
+  // Tasks from parseImport, already checked and given new ids.
+  function importTasks(tasks) {
+    data.tasks.push(...tasks);
+    store.save();
+    return tasks.length;
+  }
+
   function getState() {
     return {
       tasks: data.tasks.map((t) => ({ ...t, doneToday: isDoneToday(t) })),
       settings: { ...data.settings },
+      pausedUntil: data.pausedUntil ?? null,
     };
   }
 
   return {
     addTask, updateTask, deleteTask, completeTask, reopenTask, saveSettings,
-    tick, respond, setAway, getState,
+    tick, respond, setAway, getState, pause, resume, importTasks, setSound,
     hasActive: () => active !== null,
   };
 }

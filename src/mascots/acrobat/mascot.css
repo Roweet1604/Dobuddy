@@ -1,7 +1,7 @@
 /* Character on top, hanging from the screen's top edge; bubble below. Side padding keeps a margin from the edge.
    A fixed width stops the character jumping sideways when the bubble closes. */
 #actor[data-mascot="acrobat"] { display: flex; flex-direction: column-reverse; align-items: center; gap: 10px; width: 280px; padding: 0 24px; }
-#actor[data-mascot="acrobat"] #bubble { position: relative; max-height: calc(100vh - 290px); overflow-y: auto; animation: acrobat-bubble-in 0.3s 0.6s backwards; }
+#actor[data-mascot="acrobat"] #bubble { position: relative; max-height: calc(100vh - 290px); overflow: visible; animation: acrobat-bubble-in 0.3s 0.6s backwards; }
 #actor[data-mascot="acrobat"] #bubble::before { content: ''; position: absolute; top: -8px; left: 50%; width: 14px; height: 14px; background: #fff; border-left: 1px solid #9aa0ab; border-top: 1px solid #9aa0ab; transform: translateX(-50%) rotate(45deg); }
 
 .acrobat { width: 144px; height: 264px; }

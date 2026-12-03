@@ -104,3 +104,16 @@ test('nothing from website/ or tools/ is packed into the installer', () => {
     assert.ok(!files.some((pattern) => path.posix.matchesGlob(file, pattern)), `${file} would be packed into the installer`);
   }
 });
+
+// Installed copies update themselves from the same GitHub repo the website downloads from.
+test('updates come from the GitHub repo the website links to, and electron-updater is packed', () => {
+  const pkg = require('../package.json');
+  assert.deepEqual(pkg.build.publish, [{ provider: 'github', owner: 'Roweet1604', repo: 'Dobuddy' }]);
+  assert.ok(pkg.dependencies['electron-updater'], 'electron-updater must be a dependency, not a devDependency');
+  const site = fs.readFileSync(path.join(root, 'website/script.js'), 'utf8');
+  assert.match(site, /githubUser: 'Roweet1604'/);
+  assert.match(site, /repo: 'Dobuddy'/);
+  const release = fs.readFileSync(path.join(root, '.github/workflows/release.yml'), 'utf8');
+  for (const file of ['dist/Dobuddy-Setup.exe', 'dist/latest.yml']) assert.ok(release.includes(file), `release.yml does not upload ${file}`);
+  assert.equal(pkg.build.appId, 'com.rohit.mascottodo', 'the appId must never change');
+});

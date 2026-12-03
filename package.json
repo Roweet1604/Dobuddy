@@ -1,10 +1,15 @@
 {
   "name": "dobuddy",
   "productName": "Dobuddy",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Dobuddy: a todo app where a mascot reminds you of today's work",
   "main": "src/main/main.js",
   "author": "Rohit",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Roweet1604/Dobuddy.git"
+  },
   "private": true,
   "scripts": {
     "start": "electron .",
@@ -33,7 +38,17 @@
       "uninstallerIcon": "assets/icons/icon.ico",
       "artifactName": "Dobuddy-Setup.exe",
       "shortcutName": "Dobuddy"
-    }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Roweet1604",
+        "repo": "Dobuddy"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   },
   "devDependencies": {
     "electron": "^45.5.0",
