@@ -324,7 +324,12 @@ function renderRoom(view) {
 // The parts of Settings that come from the app itself rather than from saved settings.
 function renderAppInfo() {
   const info = state.app || {};
-  setText('version', info.version ? `Dobuddy ${info.version}${info.packaged ? '' : ' (development)'}` : '');
+  const kind = info.store ? ' (Microsoft Store)' : info.packaged ? '' : ' (development)';
+  setText('version', info.version ? `Dobuddy ${info.version}${kind}` : '');
+  // The Store updates its version itself, and Windows Settings switches its startup task.
+  $('updates-row').hidden = Boolean(info.store);
+  $('startup-row').hidden = Boolean(info.store);
+  $('startup-store').hidden = !info.store;
   $('restart-update').hidden = !info.updateReady;
   $('restart-update').textContent = info.updateReady ? `Restart to update to ${info.updateReady}` : 'Restart to update';
   const shortcut = info.shortcut;
@@ -580,6 +585,7 @@ $('import').addEventListener('click', () => dataAction(window.api.importTasks())
 $('backup').addEventListener('click', () => dataAction(window.api.backUp()));
 $('open-backups').addEventListener('click', () => window.api.openBackupsFolder());
 $('open-logs').addEventListener('click', () => window.api.openLogsFolder());
+$('open-startup').addEventListener('click', () => window.api.openStartupSettings());
 $('restart-update').addEventListener('click', () => window.api.restartToUpdate());
 
 renderMascotCards();

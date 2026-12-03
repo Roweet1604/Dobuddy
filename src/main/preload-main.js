@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld('api', {
   backUp: () => ipcRenderer.invoke('data:backup'),
   openLogsFolder: () => ipcRenderer.invoke('folder:logs'),
   openBackupsFolder: () => ipcRenderer.invoke('folder:backups'),
+  openStartupSettings: () => ipcRenderer.invoke('startup:open'),
   restartToUpdate: () => ipcRenderer.send('update:restart'),
   testReminder: (mascot, avatar) => ipcRenderer.send('reminder:test', mascot, avatar),
   onState: (handler) => ipcRenderer.on('state:changed', (_event, state) => handler(state)),

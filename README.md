@@ -82,6 +82,17 @@ Wren, Theo and Ohm use art from Kenney's Toon Characters 1 (www.kenney.nl, CC0),
 The installer, `Dobuddy-Setup.exe`, and `latest.yml` (read by installed copies to update) appear in `dist`.
 It is unsigned, so Windows may show a SmartScreen warning.
 
+### Build for the Microsoft Store
+
+    npx electron scripts/make-store-assets.js   makes the tile and logo images in build/appx (from assets/icons)
+    npm run dist:store
+
+This makes `dist/Dobuddy-Store-<version>.appx` with the Partner Center identity in `build.appx` of
+`package.json`. The Store version turns off its own update checks and hides "Check for updates" (the Store
+updates it), and starts with Windows through the package's startup task, switched in Windows Settings > Apps >
+Startup. The Store text, age rating answers and screenshots are in [STORE-LISTING.md](STORE-LISTING.md);
+`npx electron tools/store-screenshots.js` makes the 1920 x 1080 screenshots in `store/screenshots`.
+
 ### Website and releases
 
 `website/` is the one-page download site (plain HTML, CSS and JS; open `website/index.html` to preview it).
@@ -104,7 +115,9 @@ It is never packed into the installer.
     src/mascots   one folder per mascot
     test          tests for src/core, the task board and the build settings
     website       the download site
-    tools         scripts that build the site's images
+    tools         scripts that build the site's and the Store's images
+    store         Microsoft Store screenshots
+    build/appx    Microsoft Store tile and logo images
 
 ## License
 

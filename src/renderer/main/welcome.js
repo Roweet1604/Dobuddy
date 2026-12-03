@@ -82,7 +82,11 @@ window.welcome = (() => {
       {
         title: 'Two last choices',
         build(body) {
-          body.append(el('p', 'welcome-text', 'Start with Windows keeps your buddy there after you restart your PC. It waits quietly in the tray, by the clock.'));
+          // The Microsoft Store version starts with Windows through its startup task, switched in Windows Settings.
+          const store = Boolean(state.app?.store);
+          body.append(el('p', 'welcome-text', store
+            ? 'Dobuddy starts with Windows and waits quietly in the tray, by the clock. You can turn that off in Windows Settings > Apps > Startup.'
+            : 'Start with Windows keeps your buddy there after you restart your PC. It waits quietly in the tray, by the clock.'));
           const choice = (text, note, name) => {
             const label = el('label', 'setting setting-check');
             const box = el('input');
@@ -94,9 +98,9 @@ window.welcome = (() => {
             body.append(label);
             return box;
           };
-          const first = choice('Start Dobuddy with Windows', 'You can change this in Settings', 'startWithWindows');
-          choice('Sound', 'A soft chime when your buddy pops up. Settings has the volume, and the tray menu can mute it.', 'soundEnabled');
-          return first;
+          const first = store ? null : choice('Start Dobuddy with Windows', 'You can change this in Settings', 'startWithWindows');
+          const sound = choice('Sound', 'A soft chime when your buddy pops up. Settings has the volume, and the tray menu can mute it.', 'soundEnabled');
+          return first || sound;
         },
       },
     ];

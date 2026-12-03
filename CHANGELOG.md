@@ -19,6 +19,8 @@ All notable changes to Dobuddy. Versions follow [Semantic Versioning](https://se
 - **Auto-update:** checks GitHub Releases at most once a day, downloads quietly, then offers Restart to update.
   It can be turned off in Settings.
 - **Logs:** if something goes wrong, a short message and a log file. Settings has Open logs folder.
+- **Microsoft Store version:** an MSIX/appx package for the Store, which updates it itself, with a startup task
+  for Start with Windows.
 
 ### Fixed
 - Reminder bubbles no longer show a scrollbar, and their pointer is no longer cut off.

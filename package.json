@@ -14,7 +14,8 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test",
-    "dist": "electron-builder --win"
+    "dist": "electron-builder --win",
+    "dist:store": "electron-builder --win appx --x64 --publish never"
   },
   "build": {
     "appId": "com.rohit.mascottodo",
@@ -38,6 +39,19 @@
       "uninstallerIcon": "assets/icons/icon.ico",
       "artifactName": "Dobuddy-Setup.exe",
       "shortcutName": "Dobuddy"
+    },
+    "appx": {
+      "identityName": "Roweet.Dobuddy",
+      "publisher": "CN=082987B3-B526-45B4-8687-5E57BD33F83E",
+      "publisherDisplayName": "Roweet",
+      "applicationId": "Dobuddy",
+      "displayName": "Dobuddy",
+      "backgroundColor": "#4b2a8c",
+      "languages": [
+        "en-US"
+      ],
+      "addAutoLaunchExtension": true,
+      "artifactName": "Dobuddy-Store-${version}.${ext}"
     },
     "publish": [
       {

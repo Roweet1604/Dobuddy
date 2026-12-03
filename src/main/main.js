@@ -13,6 +13,7 @@ const { pickDisplay, screenChoices } = require('../core/screens');
 const { exportTasks, parseImport, mergeTasks, createBackup } = require('../core/transfer');
 const { dayKey } = require('../core/dates');
 const { chimeVolume } = require('../core/sound');
+const { realFolder } = require('../core/msix');
 const { createUpdater } = require('./updater');
 
 const TICK_MS = 5000;
@@ -22,6 +23,10 @@ const WARN_EVERY_MS = 30 * 60 * 1000;
 const root = path.join(__dirname, '..');
 const icons = path.join(root, '../assets/icons');
 const startedHidden = process.argv.includes('--hidden');
+// The Microsoft Store (MSIX) build. The Store updates it, and Windows runs its startup task.
+const inStore = Boolean(process.windowsStore);
+// Stands in for the updater in the Store build, so electron-updater is never even loaded there.
+const NO_UPDATER = { check() {}, restart() {}, readyVersion: () => null };
 
 // Before anything reads or writes the data folder.
 migrateUserData(path.join(app.getPath('appData'), OLD_NAME), app.getPath('userData'));
@@ -177,7 +182,7 @@ function parentWindow() {
 function fullState() {
   return {
     ...engine.getState(),
-    app: { version: app.getVersion(), packaged: app.isPackaged, updateReady: updater.readyVersion(), shortcut },
+    app: { version: app.getVersion(), packaged: app.isPackaged, store: inStore, updateReady: updater.readyVersion(), shortcut },
   };
 }
 
@@ -222,7 +227,7 @@ function onEngineEvent(name, payload) {
 function maybeCheckForUpdates() {
   const now = Date.now();
   const enabled = engine.getState().settings.checkForUpdates;
-  if (!shouldCheckForUpdates({ packaged: app.isPackaged, enabled, lastCheck: store.data.lastUpdateCheck, now })) return;
+  if (!shouldCheckForUpdates({ packaged: app.isPackaged, store: inStore, enabled, lastCheck: store.data.lastUpdateCheck, now })) return;
   store.data.lastUpdateCheck = now;
   store.save();
   updater.check();
@@ -269,8 +274,9 @@ async function choosePhoto() {
 }
 
 function applyStartup() {
-  // Only for the installed app, so that development runs are not added to startup.
-  if (!app.isPackaged) return;
+  // Only for the installed app, so that development runs are not added to startup. In the Store build the
+  // package's startup task does this instead, and people switch it in Windows Settings > Apps > Startup.
+  if (!app.isPackaged || inStore) return;
   app.setLoginItemSettings({
     openAtLogin: engine.getState().settings.startWithWindows,
     args: ['--hidden'],
@@ -352,6 +358,10 @@ function backUp() {
 
 function openFolder(dir) {
   fs.mkdirSync(dir, { recursive: true });
+  if (inStore) {
+    const real = realFolder(dir, { execPath: process.execPath, appData: app.getPath('appData'), localAppData: process.env.LOCALAPPDATA || '' });
+    if (fs.existsSync(real)) return shell.openPath(real);
+  }
   return shell.openPath(dir);
 }
 
@@ -397,6 +407,7 @@ function registerIpc() {
   ipcMain.handle('folder:logs', () => openFolder(log.dir));
   ipcMain.handle('folder:backups', () => openFolder(path.join(userData, 'backups')));
   ipcMain.on('update:restart', () => updater.restart());
+  ipcMain.handle('startup:open', () => shell.openExternal('ms-settings:startupapps'));
   ipcMain.on('reminder:test', (_event, mascot, avatar) => testReminder(mascot, previewAvatar(avatar)));
   ipcMain.on('quickadd:close', () => { if (quickAdd && !quickAdd.isDestroyed()) quickAdd.close(); });
 
@@ -494,11 +505,11 @@ function watchPower() {
 // ---------- Start ----------
 
 async function start() {
-  log.info(`Dobuddy ${app.getVersion()} starting`);
+  log.info(`Dobuddy ${app.getVersion()} starting${inStore ? ' (Microsoft Store)' : ''}`);
   store = createStore(path.join(userData, 'data.json'), log);
   avatarStore = createAvatarStore(path.join(userData, 'avatar.png'));
   engine = createEngine({ store, emit: onEngineEvent });
-  updater = createUpdater({ log, onReady: onUpdateReady });
+  updater = inStore ? NO_UPDATER : createUpdater({ log, onReady: onUpdateReady });
   registerIpc();
   await createOverlay();
   createTray();

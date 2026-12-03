@@ -100,10 +100,15 @@
         <label class="setting">Your name <input id="user-name" type="text" maxlength="40" autocomplete="off"></label>
         <label class="setting">Snooze minutes <input id="snooze" type="number" min="1" max="240"></label>
         <label class="setting">Morning summary at <input id="day-start" type="hidden"><button id="day-start-button" type="button" class="time-button" aria-haspopup="dialog"></button></label>
-        <label class="setting setting-check">
+        <label id="startup-row" class="setting setting-check">
           <span>Start with Windows <small>Installed app only</small></span>
           <input id="startup" type="checkbox">
         </label>
+        <!-- Microsoft Store version: Windows runs its startup task, switched in Windows Settings. -->
+        <div id="startup-store" class="setting" hidden>
+          <span>Start with Windows <small>Switch it on or off in Windows Settings &gt; Apps &gt; Startup</small></span>
+          <button id="open-startup" type="button" class="btn btn-outline">Open startup settings</button>
+        </div>
         <button id="test" type="button" class="btn btn-purple test-button">Test reminder</button>
 
         <h2 class="settings-heading">Quiet time</h2>
@@ -152,7 +157,7 @@
         </div>
 
         <h2 class="settings-heading">Updates and help</h2>
-        <label class="setting setting-check">
+        <label id="updates-row" class="setting setting-check">
           <span>Check for updates <small>Once a day, from GitHub. Nothing about you is sent.</small></span>
           <input id="updates" type="checkbox">
         </label>

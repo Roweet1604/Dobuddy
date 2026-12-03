@@ -4,4 +4,8 @@
     <loc>https://roweet1604.github.io/Dobuddy/</loc>
     <changefreq>monthly</changefreq>
   </url>
+  <url>
+    <loc>https://roweet1604.github.io/Dobuddy/privacy.html</loc>
+    <changefreq>yearly</changefreq>
+  </url>
 </urlset>
