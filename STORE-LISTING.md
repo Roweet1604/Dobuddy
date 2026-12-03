@@ -82,7 +82,8 @@ Expected rating: **3+ / Everyone** (PEGI 3, ESRB Everyone).
 ## Screenshots (Desktop)
 
 Upload these, in this order. All are 1920 x 1080 (the Store asks for 1366 x 768 or larger). Make them with
-`npx electron tools/store-screenshots.js` (and first `npx electron tools/screenshots.js` if the app changed).
+`npx electron tools/store-screenshots.js`. If the app changed, first run `npx electron tools/screenshots.js` and
+`npx electron tools/screenshots.js --store` (the Settings slide shows the Store version's Settings).
 
 | # | File | Caption to enter (optional) |
 |---|---|---|

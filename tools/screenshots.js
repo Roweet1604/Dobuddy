@@ -1,8 +1,10 @@
 // Takes screenshots of the real app for the website, with sample data for "Sam" in a temporary data folder,
 // so your own tasks, settings and photo are never read or changed.
 // Saves website/img/shot-{reminder,tasks,mascots,my-avatar,settings}.png.
+// With --store, it runs as the Microsoft Store version and saves only shot-settings-store.png: Settings scrolled to
+// quiet hours and sound, for the Store screenshots (tools/store-screenshots.js).
 // The windows appear on screen for a few seconds while this runs.
-// Run: npx electron tools/screenshots.js
+// Run: npx electron tools/screenshots.js [--store]
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -10,6 +12,9 @@ const { app, BrowserWindow, nativeImage } = require('electron');
 const { dayKey, atTime, addDay } = require('../src/core/dates');
 
 const root = path.join(__dirname, '..');
+const storeMode = process.argv.includes('--store');
+// What Electron sets inside a Store (MSIX) package. The app reads it when it starts, below.
+if (storeMode) Object.defineProperty(process, 'windowsStore', { value: true });
 const out = path.join(root, 'website/img');
 const MINUTE = 60 * 1000;
 
@@ -44,6 +49,8 @@ function sampleData() {
       snoozeMinutes: 10, retryMinutes: 5, ignoreAfterSeconds: 60, maxIgnores: 3, dayStartTime: '07:00',
       startWithWindows: true, userName: 'Sam', mascot: 'theo',
       avatarBase: 'wren', avatarStyle: 'soft', avatarMode: 'blend', avatarShape: 'circle', avatarBorder: 'none', avatarHeadSize: 100,
+      // Only the Store shot shows quiet hours. Elsewhere they stay off, as they would hold back the reminder at night.
+      quietHoursEnabled: storeMode,
     },
     // The morning summary has already been shown today, so the reminder above is what appears.
     lastSummaryDate: dayKey(now),
@@ -120,6 +127,15 @@ async function run() {
   const main = await windowTitled('Dobuddy');
   main.setContentSize(560, 720);
   main.center();
+
+  if (storeMode) {
+    await wait(2000);
+    await click(main, '#tab-settings');
+    await main.webContents.executeJavaScript(`document.querySelector('.settings-heading').scrollIntoView({ block: 'start' })`);
+    await wait(600);
+    await save(main, 'settings-store');
+    return;
+  }
 
   await wait(2000);
   await save(main, 'tasks');

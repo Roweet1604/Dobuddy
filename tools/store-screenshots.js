@@ -1,5 +1,6 @@
 // Makes the Microsoft Store screenshots (1920 x 1080) from the app screenshots in website/img, each on a
-// Dobuddy-coloured background with a short caption. Retake those first with tools/screenshots.js if the app changed.
+// Dobuddy-coloured background with a short caption. Retake those first with tools/screenshots.js if the app changed,
+// and with tools/screenshots.js --store for the Store's own Settings shot.
 // Saves store/screenshots/01-reminder.png and the rest.
 // Run: npx electron tools/store-screenshots.js
 const fs = require('node:fs');
@@ -18,7 +19,7 @@ const SLIDES = [
   { file: '01-reminder', title: 'Your buddy pops up when a task is due', text: 'Click Done, or Snooze and it comes back later.', shots: ['shot-reminder.png'] },
   { file: '02-tasks', title: 'All your tasks, pinned below your buddy', text: 'Repeat them every day, on weekdays, weekly or on the days you choose.', shots: ['shot-tasks.png'] },
   { file: '03-buddies', title: 'Pick a buddy, or put your own face on one', text: 'Six buddies, each with its own way of showing up.', shots: ['shot-mascots.png', 'shot-my-avatar.png'] },
-  { file: '04-settings', title: 'Quiet hours, sound and more', text: 'No account. Everything stays on your PC.', shots: ['shot-settings.png'] },
+  { file: '04-settings', title: 'Quiet hours, sound and more', text: 'No account. Everything stays on your PC.', shots: ['shot-settings-store.png'] },
 ];
 
 function page({ title, text, shots }) {
