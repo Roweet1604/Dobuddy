@@ -1,0 +1,47 @@
+/* Character on top, hanging from the screen's top edge; bubble below. Side padding keeps a margin from the edge.
+   A fixed width stops the character jumping sideways when the bubble closes. */
+#actor[data-mascot="acrobat"] { display: flex; flex-direction: column-reverse; align-items: center; gap: 10px; width: 280px; padding: 0 24px; }
+#actor[data-mascot="acrobat"] #bubble { position: relative; max-height: calc(100vh - 290px); overflow-y: auto; animation: acrobat-bubble-in 0.3s 0.6s backwards; }
+#actor[data-mascot="acrobat"] #bubble::before { content: ''; position: absolute; top: -8px; left: 50%; width: 14px; height: 14px; background: #fff; border-left: 1px solid #9aa0ab; border-top: 1px solid #9aa0ab; transform: translateX(-50%) rotate(45deg); }
+
+.acrobat { width: 144px; height: 264px; }
+.acrobat-swing { transform-origin: 50% 0; animation: acrobat-sway 3s ease-in-out infinite alternate; }
+.acrobat-svg { display: block; transform-origin: 50% 50%; }
+.acrobat-arm { transform-box: fill-box; transform-origin: 85% 90%; animation: acrobat-wave 0.5s ease-in-out infinite alternate; }
+
+/* No downward overshoot, so the rope never leaves the top edge. */
+.acrobat.is-dropping { animation: acrobat-drop 0.9s ease-out; }
+.acrobat.is-spinning .acrobat-svg { animation: acrobat-spin 0.8s ease-in-out; }
+.acrobat.is-climbing { animation: acrobat-climb 0.9s ease-in forwards; }
+.acrobat.is-climbing .acrobat-swing { animation: acrobat-wiggle 0.15s ease-in-out infinite alternate; }
+
+@keyframes acrobat-drop {
+  0% { transform: translateY(-100%); }
+  75% { transform: translateY(0); }
+  88% { transform: translateY(-3%); }
+  100% { transform: translateY(0); }
+}
+@keyframes acrobat-climb {
+  from { transform: translateY(0); }
+  to { transform: translateY(-100%); }
+}
+@keyframes acrobat-sway {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(4deg); }
+}
+@keyframes acrobat-wiggle {
+  from { transform: rotate(-2deg); }
+  to { transform: rotate(2deg); }
+}
+@keyframes acrobat-wave {
+  from { transform: rotate(-20deg); }
+  to { transform: rotate(20deg); }
+}
+@keyframes acrobat-spin {
+  from { transform: rotateY(0); }
+  to { transform: rotateY(360deg); }
+}
+@keyframes acrobat-bubble-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}

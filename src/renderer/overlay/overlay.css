@@ -1,0 +1,14 @@
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; user-select: none; }
+body { font: 14px system-ui, sans-serif; color: #1d2129; }
+[hidden] { display: none !important; }
+/* Layout and bubble position belong to each mascot. Only the bubble catches the mouse, so empty areas stay click-through. */
+#actor { position: absolute; pointer-events: none; }
+#bubble { pointer-events: auto; width: 280px; box-sizing: border-box; background: #fff; border: 1px solid #9aa0ab; border-radius: 12px; padding: 14px; }
+#greeting { margin: 0 0 4px; color: #0f6e56; font-weight: 600; overflow-wrap: anywhere; }
+#line { margin: 0 0 6px; color: #5b6270; font-style: italic; overflow-wrap: anywhere; }
+#heading { margin: 0 0 8px; font-weight: 600; overflow-wrap: anywhere; }
+#list { margin: 0 0 8px; padding: 0; list-style: none; }
+#list li { padding: 4px 0; border-top: 1px solid #e3e5ea; overflow-wrap: anywhere; }
+#buttons { display: flex; gap: 8px; }
+button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid #c8ccd4; background: #fff; cursor: pointer; }
+button.primary { background: #0f6e56; border-color: #0f6e56; color: #fff; }

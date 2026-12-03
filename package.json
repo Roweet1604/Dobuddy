@@ -1,0 +1,42 @@
+{
+  "name": "dobuddy",
+  "productName": "Dobuddy",
+  "version": "0.1.0",
+  "description": "Dobuddy: a todo app where a mascot reminds you of today's work",
+  "main": "src/main/main.js",
+  "author": "Rohit",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "dist": "electron-builder --win"
+  },
+  "build": {
+    "appId": "com.rohit.mascottodo",
+    "productName": "Dobuddy",
+    "files": [
+      "src/**/*",
+      "package.json",
+      "assets/icons/icon.ico",
+      "assets/icons/tray-{32,64}.png",
+      "assets/mascot-packs/toon/License.txt",
+      "assets/mascot-packs/toon/Female adventurer/PNG/Poses HD/character_femaleAdventurer_{rope,cheer0,climb0,climb1,idle}.png",
+      "assets/mascot-packs/toon/Male person/PNG/Poses HD/character_malePerson_{walk[0-7],idle,talk,cheer0,cheer1}.png",
+      "assets/mascot-packs/toon/Robot/PNG/Poses HD/character_robot_{jump,fall,duck,idle,talk,cheer0,cheer1}.png"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icons/icon.ico"
+    },
+    "nsis": {
+      "installerIcon": "assets/icons/icon.ico",
+      "uninstallerIcon": "assets/icons/icon.ico",
+      "artifactName": "Dobuddy-Setup.exe",
+      "shortcutName": "Dobuddy"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  }
+}

@@ -1,0 +1,229 @@
+:root {
+  --purple: #4b2a8c;
+  --cream: #fff2cc;
+  --ink: #2b1c4a;
+  --yellow: #ffd21f;
+  --black: #111111;
+  --white: #ffffff;
+  --pink: #ffd9d2;
+  --green: #6fc28b;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--cream); color: var(--ink); font: 14px 'Segoe UI', system-ui, sans-serif; }
+[hidden] { display: none !important; }
+p { margin: 0; }
+:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* Everything above the tabs scrolls inside its view, so the tabs and save bar never cover anything. */
+#app { height: 100%; display: flex; flex-direction: column; }
+.view { flex: 1 1 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+
+/* ---------- Buttons and fields ---------- */
+
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: 0.5; cursor: default; }
+.btn { height: 44px; padding: 0 18px; border: 0; border-radius: 22px; white-space: nowrap; }
+.btn.small { height: 36px; padding: 0 14px; border-radius: 18px; }
+.btn-purple { background: var(--purple); color: var(--white); }
+.btn-black { background: var(--black); color: var(--yellow); font-weight: 700; padding: 0 24px; }
+.btn-outline { background: var(--white); border: 2px solid var(--purple); }
+.btn-plain { background: none; text-decoration: underline; }
+input[type="text"], input[type="number"], input[type="time"], input[type="datetime-local"] {
+  height: 44px; min-width: 0; border: 2px solid var(--purple); border-radius: 22px; padding: 0 16px; background: var(--white);
+}
+input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var(--purple); }
+.error { display: block; padding: 6px 12px; border-radius: 12px; background: var(--pink); font-weight: 600; overflow-wrap: anywhere; }
+.error:empty { display: none; }
+
+/* ---------- Room ---------- */
+
+/* Sizes are set for the full window and scaled down for short ones. --actor-x is the mascot's centre. */
+.room {
+  --room-h: 270px; --floor: 56px; --rug-y: 26px; --scale: 1; --actor-x: 44%; --text-top: 34px;
+  position: relative; flex: none; height: var(--room-h); overflow: hidden; background: var(--purple);
+}
+.room-window { position: absolute; left: 5%; top: calc(var(--text-top) - 4px); width: min(22%, 150px); height: auto; }
+.room-floor { position: absolute; left: 0; right: 0; bottom: 0; height: var(--floor); background: var(--ink); border-top: 4px solid var(--black); }
+.room-rug {
+  position: absolute; left: calc(var(--actor-x) - 116px * var(--scale)); bottom: calc(var(--rug-y) - 17px * var(--scale));
+  width: calc(232px * var(--scale)); height: calc(34px * var(--scale)); border-radius: 50%; background: var(--yellow);
+}
+/* Under the window, so the text column on the right stays clear. */
+.room-plant { position: absolute; left: calc(5% + 12px);bottom: calc(var(--rug-y) - 2px); width: calc(70px * var(--scale)); height: auto; }
+
+/* The slot is 150px wide whatever the mascot, and the text starts after it, so text never covers the mascot. */
+.room-actor {
+  position: absolute; left: calc(var(--actor-x) - 75px); bottom: var(--rug-y); width: 150px;
+  display: flex; justify-content: center; align-items: flex-end;
+  transform: scale(var(--scale)); transform-origin: 50% 100%;
+}
+.room-art { display: flex; justify-content: center; align-items: flex-end; }
+.room-art svg, .room-art img { display: block; }
+/* Pose images have their feet on the bottom row, so they stand on the rug's centre line. */
+.room-art img { width: 140px; height: auto; }
+.room-actor[data-mascot="bolt"] svg { width: 117px; height: 140px; }
+/* Nova floats just above the rug. */
+.room-actor[data-mascot="nova"] { bottom: calc(var(--rug-y) + 14px * var(--scale)); }
+.room-actor[data-mascot="nova"] svg { width: 118px; height: 129px; }
+/* Acrobat hangs upside down from a rope tied to the ceiling. */
+.room-actor[data-mascot="acrobat"] { top: 0; bottom: auto; align-items: flex-start; transform-origin: 50% 0; }
+/* Its head ends about 223px down, just above the rug. */
+.room-actor[data-mascot="acrobat"] svg { width: 132px; height: 242px; }
+
+.room-text {
+  position: absolute; left: calc(var(--actor-x) + 75px + 14px); right: 16px; top: var(--text-top);
+  max-height: calc(var(--room-h) - var(--floor) - var(--text-top) - 8px); overflow: hidden;
+  display: flex; flex-direction: column; gap: 4px; color: var(--white); overflow-wrap: anywhere;
+}
+.room-greeting, .room-line { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.room-greeting { margin-bottom: 2px; color: var(--yellow); font-size: clamp(18px, 4.6vw, 28px); font-weight: 700; line-height: 1.15; }
+.room-line { font-size: 15px; line-height: 1.35; }
+
+/* Gentle idle animations, one per mascot. */
+.room-actor[data-mascot="acrobat"] .room-art { transform-origin: 50% 0; animation: room-swing 3.2s ease-in-out infinite alternate; }
+.room-actor[data-mascot="acrobat"] .acrobat-arm { transform-box: fill-box; transform-origin: 85% 90%; animation: room-wave 1.6s ease-in-out infinite alternate; }
+.room-actor[data-mascot="bolt"] .room-art { animation: room-breathe 2.8s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+.room-actor[data-mascot="bolt"] .bolt-light { animation: room-blink 2.4s ease-in-out infinite; }
+.room-actor[data-mascot="nova"] .room-art { animation: room-float 2.6s ease-in-out infinite alternate; }
+.room-actor[data-mascot="wren"] .room-art { animation: room-breathe 3s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+.room-actor[data-mascot="theo"] .room-art { animation: room-sway 3.4s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+.room-actor[data-mascot="ohm"] .room-art { animation: room-hop 1.8s ease-in-out infinite; transform-origin: 50% 100%; }
+
+@keyframes room-swing { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes room-wave { from { transform: rotate(-10deg); } to { transform: rotate(12deg); } }
+@keyframes room-breathe { from { transform: scaleY(1); } to { transform: scaleY(1.025); } }
+@keyframes room-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@keyframes room-float { from { transform: translateY(-5px); } to { transform: translateY(3px); } }
+@keyframes room-sway { from { transform: rotate(-1.2deg) scaleY(1); } to { transform: rotate(1.2deg) scaleY(1.02); } }
+@keyframes room-hop {
+  0%, 55%, 100% { transform: translateY(0) scale(1, 1); }
+  62% { transform: translateY(0) scale(1.04, 0.95); }
+  75% { transform: translateY(-7px) scale(0.98, 1.03); }
+  88% { transform: translateY(0) scale(1.02, 0.98); }
+}
+
+/* ---------- Board ---------- */
+
+/* Purple behind the board's rounded top corners, as in the room. */
+#view-tasks { background: var(--purple); }
+.board {
+  flex: 1 1 0; display: flex; flex-direction: column; gap: 12px;
+  padding: 18px 20px 0; background: var(--cream); border-radius: 28px 28px 0 0;
+}
+.task-form { display: flex; flex-direction: column; gap: 10px; }
+.form-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#title { flex: 1 1 160px; height: 48px; border-radius: 24px; }
+#submit { height: 48px; border-radius: 24px; }
+.pill { border-color: var(--white) !important; }
+.check { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+
+/* The notes scroll on their own; when the window is too short for that, the whole view scrolls instead. */
+.notes-scroll { flex: 1 1 0; min-height: 170px; overflow-y: auto; margin: 0 -20px; padding: 6px 20px 16px; }
+.notes-scroll:focus { outline: none; }
+.notes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 14px; }
+.note {
+  --tilt: -2deg; position: relative; min-height: 156px; padding: 12px; border-radius: 18px; background: var(--white);
+  box-shadow: 0 5px 10px rgba(43, 28, 74, 0.2); display: flex; flex-direction: column; gap: 4px; transform: rotate(var(--tilt));
+}
+.note:nth-child(3n + 2) { --tilt: 1.5deg; }
+.note:nth-child(3n) { --tilt: -1deg; }
+.note.overdue { background: var(--pink); }
+.note.is-editing { outline: 3px solid var(--yellow); }
+.note.menu-open { z-index: 2; }
+.note-title { font-size: 15px; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.note-meta { font-size: 13px; }
+.note-badge { font-size: 12px; font-weight: 700; color: var(--purple); }
+.note-actions { margin-top: auto; padding-top: 6px; display: flex; gap: 6px; justify-content: flex-end; }
+.note-done { flex: 1; min-width: 0; padding: 0 8px; }
+.note-more { position: relative; flex: none; }
+.more-button { width: 44px; height: 44px; border: 2px solid var(--purple); border-radius: 22px; background: var(--white); font-size: 18px; line-height: 1; }
+.note-menu {
+  position: absolute; right: 0; bottom: 50px; min-width: 120px; padding: 6px; z-index: 3;
+  display: flex; flex-direction: column; background: var(--white); border: 2px solid var(--purple); border-radius: 16px;
+  box-shadow: 0 6px 16px rgba(43, 28, 74, 0.25);
+}
+.menu-item { height: 40px; padding: 0 12px; border: 0; border-radius: 12px; background: none; text-align: left; }
+.menu-item:hover, .menu-item:focus-visible { background: var(--cream); }
+.empty { margin: 8px 0; padding: 20px; border: 2px dashed var(--purple); border-radius: 18px; text-align: center; font-size: 15px; }
+
+.done-list { margin-top: 18px; }
+.done-list summary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 22px; background: var(--white); font-weight: 700; cursor: pointer; }
+.done-items { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.done-row { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 16px; background: var(--white); }
+.done-text { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.done-title { text-decoration: line-through; }
+
+/* ---------- Mascots and Settings ---------- */
+
+.page-header { flex: none; padding: 18px 24px; background: var(--purple); color: var(--white); border-radius: 0 0 28px 28px; }
+.page-header h1 { margin: 0; font-size: 24px; color: var(--yellow); }
+.page-body { padding: 16px 20px 20px; }
+
+.mascot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.mascot-card {
+  display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 3px solid var(--white); border-radius: 18px; background: var(--white);
+}
+.mascot-card:has(input:checked) { border-color: var(--yellow); }
+.mascot-card:has(input:focus-visible) { outline: 3px solid var(--purple); outline-offset: 2px; }
+.mascot-pick { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; cursor: pointer; }
+.mascot-art { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 96px; padding-top: 6px; overflow: hidden; border-radius: 14px; background: var(--cream); }
+.mascot-art svg, .mascot-art img { display: block; width: auto; height: 86px; }
+.mascot-name { overflow-wrap: anywhere; }
+.mascot-name .tick { display: none; }
+.mascot-card:has(input:checked) .tick { display: inline; }
+.mascot-about { font-size: 13px; }
+.mascot-saved { display: none; padding: 2px 10px; border-radius: 10px; background: var(--cream); font-size: 12px; font-weight: 600; }
+.mascot-card.is-saved .mascot-saved { display: inline-block; }
+.mascot-card > .btn { margin-top: auto; width: 100%; padding: 0 8px; }
+
+.settings { display: flex; flex-direction: column; gap: 12px; }
+.setting {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px;
+  min-height: 68px; padding: 12px 16px; border-radius: 18px; background: var(--white); font-size: 15px;
+}
+.setting input:not([type="checkbox"]) { flex: 0 1 220px; width: 220px; }
+.setting-check { cursor: pointer; }
+.setting-check small { display: block; font-size: 12px; }
+.setting-check input { width: 24px; height: 24px; }
+.test-button { align-self: flex-start; }
+
+/* ---------- Save bar and tabs ---------- */
+
+.save-bar { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 20px; background: var(--cream); border-top: 2px solid var(--purple); }
+.save-state { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+#settings-status.is-dirty { font-weight: 700; }
+
+.tabs { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 12px 24px; background: var(--white); }
+.tabs [role="tab"] { position: relative; height: 48px; border: 0; border-radius: 24px; background: none; }
+.tabs [role="tab"][aria-selected="true"] { background: var(--black); color: var(--yellow); font-weight: 700; }
+.tabs .dot { display: inline-block; width: 8px; height: 8px; margin-left: 6px; vertical-align: 2px; border-radius: 50%; background: var(--purple); }
+.tabs [aria-selected="true"] .dot { background: var(--yellow); }
+
+/* ---------- Small windows ---------- */
+
+@media (max-height: 600px) {
+  .room { --room-h: 190px; --floor: 40px; --rug-y: 18px; --scale: 0.68; --text-top: 18px; }
+  .board { padding-top: 14px; gap: 10px; }
+  .page-header { padding: 12px 20px; }
+  .tabs { padding: 8px 16px; }
+  .tabs [role="tab"] { height: 44px; }
+}
+@media (max-width: 480px) {
+  .board, .page-body { padding-left: 14px; padding-right: 14px; }
+  .notes-scroll { margin: 0 -14px; padding-left: 14px; padding-right: 14px; }
+  .notes, .mascot-grid { gap: 12px 8px; }
+  .note { padding: 10px; }
+  .note-done { padding: 0 4px; }
+  .room-line { font-size: 14px; }
+  .tabs { padding-left: 12px; padding-right: 12px; }
+  .save-bar { padding: 8px 14px; }
+  .save-bar .btn { padding: 0 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room-art, .room-art * { animation: none !important; }
+}

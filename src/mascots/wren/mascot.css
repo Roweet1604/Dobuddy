@@ -1,0 +1,42 @@
+/* Wren hangs from the screen's top edge; bubble below. Side padding keeps a margin from the edge.
+   A fixed width stops her jumping sideways when the bubble closes. */
+#actor[data-mascot="wren"] { display: flex; flex-direction: column-reverse; align-items: center; gap: 6px; width: 280px; padding: 0 24px; }
+#actor[data-mascot="wren"] #bubble { position: relative; max-height: calc(100vh - 260px); overflow-y: auto; animation: wren-bubble-in 0.3s 0.8s backwards; }
+#actor[data-mascot="wren"] #bubble::before { content: ''; position: absolute; top: -8px; left: 50%; width: 14px; height: 14px; background: #fff; border-left: 1px solid #9aa0ab; border-top: 1px solid #9aa0ab; transform: translateX(-50%) rotate(45deg); }
+
+/* 70px of rope above a 120x160 pose. */
+.wren { width: 120px; height: 230px; }
+.wren-swing { position: relative; height: 230px; transform-origin: 73% 0; animation: wren-sway 3s ease-in-out infinite alternate; }
+.wren-swing img { position: absolute; top: 70px; left: 0; width: 120px; height: 160px; }
+/* The rope runs from the top edge to her hand, and is drawn behind her. */
+.wren-rope { position: absolute; top: 0; left: 73%; width: 4px; height: 104px; margin-left: -2px; border-radius: 2px; background: #8a5a2b; }
+.wren[data-pose="cheer0"] .wren-swing, .wren[data-pose^="climb"] .wren-swing { transform-origin: 50% 0; }
+.wren[data-pose="cheer0"] .wren-rope, .wren[data-pose^="climb"] .wren-rope { left: 50%; height: 110px; }
+
+/* No downward overshoot, so the rope never leaves the top edge. */
+.wren.is-dropping { animation: wren-drop 1s ease-out; }
+.wren.is-cheering .wren-swing { animation: wren-cheer 0.3s ease-in-out 3 alternate; }
+.wren.is-climbing { animation: wren-climb 1.2s ease-in forwards; }
+
+@keyframes wren-drop {
+  0% { transform: translateY(-100%); }
+  75% { transform: translateY(0); }
+  88% { transform: translateY(-3%); }
+  100% { transform: translateY(0); }
+}
+@keyframes wren-climb {
+  from { transform: translateY(0); }
+  to { transform: translateY(-100%); }
+}
+@keyframes wren-sway {
+  from { transform: rotate(-3deg); }
+  to { transform: rotate(3deg); }
+}
+@keyframes wren-cheer {
+  from { transform: translateY(0); }
+  to { transform: translateY(-8px); }
+}
+@keyframes wren-bubble-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}

@@ -1,0 +1,27 @@
+/* My Avatar's face, used in the overlay and the main window. The body's layout comes from the base mascot's CSS.
+   Colors are the app's own (src/renderer/main/style.css), repeated here because the overlay does not load that file. */
+.avatar-face { --avatar-cream: #fff2cc; --avatar-ink: #2b1c4a; --avatar-pink: #ffd9d2; }
+
+/* The default face when there is no photo. The backing takes the skin color too. */
+.avatar-skin { fill: var(--avatar-cream); stroke: var(--avatar-cream); }
+.avatar-default .avatar-skin { stroke: none; }
+.avatar-cheek { fill: var(--avatar-pink); }
+.avatar-eye { fill: var(--avatar-ink); }
+.avatar-smile { fill: none; stroke: var(--avatar-ink); stroke-width: 5; stroke-linecap: round; }
+
+/* Replace head: the border is drawn on the head's own outline. */
+.avatar-border { fill: none; }
+.avatar-border-white { stroke: #ffffff; }
+.avatar-border-yellow { stroke: #ffd21f; }
+
+/* Image mascots: the pose stays in place, unseen, and the layer on top draws it with the face. */
+.avatar-rig { position: relative; display: block; flex: none; line-height: 0; }
+.avatar-rig > img.avatar-source { visibility: hidden; }
+.avatar-rig > svg.avatar-layer { position: absolute; top: 0; left: 0; display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+/* The layer turns with the body; the photo turns back, so the user still looks like themself. */
+.face-left .avatar-rig > svg.avatar-layer { transform: scaleX(-1); }
+.face-left .avatar-picture { transform: scaleX(-1); transform-box: fill-box; transform-origin: center; }
+
+/* Wren's pose hangs 70px below the top of her rope. */
+.wren-swing > .avatar-rig { position: absolute; top: 70px; left: 0; width: 120px; height: 160px; }
+.wren-swing > .avatar-rig > img { top: 0; }

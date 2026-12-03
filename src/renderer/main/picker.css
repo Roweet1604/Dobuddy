@@ -1,0 +1,51 @@
+/* Wheel picker: a panel over the window with scrolling columns that snap to a highlighted centre row. */
+
+/* The buttons that open it look like the fields they replace. */
+.time-button {
+  height: 44px; min-width: 0; padding: 0 16px; border: 2px solid var(--purple); border-radius: 22px;
+  background: var(--white); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#due-button { flex: 0 1 230px; }
+.setting .time-button { flex: 0 1 220px; width: 220px; }
+
+.picker {
+  position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center;
+  padding: 12px; background: rgba(17, 17, 17, 0.5); animation: picker-fade 0.15s ease-out;
+}
+.picker-panel {
+  width: min(100%, 440px); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+  padding: 16px; border-radius: 24px; background: var(--cream); box-shadow: 0 10px 30px rgba(17, 17, 17, 0.35);
+}
+.picker-title { margin: 0; font-size: 18px; color: var(--purple); }
+.picker-quick { display: flex; flex-wrap: wrap; gap: 8px; }
+.picker-quick:empty { display: none; }
+.picker-wheels { display: flex; gap: 6px; }
+.picker-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* Five rows of 36px; the centre one (rows 2 to 3) is the value. */
+.wheel {
+  position: relative; flex: 1 1 0; min-width: 0; height: 180px; overflow: hidden; border-radius: 16px;
+  background: var(--white); color: var(--ink); cursor: grab; user-select: none; touch-action: none;
+}
+.wheel.date { flex-grow: 2.2; }
+.wheel:active { cursor: grabbing; }
+.wheel::before { content: ''; position: absolute; left: 4px; right: 4px; top: 72px; height: 36px; border-radius: 12px; background: var(--yellow); }
+.wheel::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(var(--white), rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0) 62%, var(--white));
+}
+.wheel-track { position: relative; will-change: transform; }
+.wheel-item { height: 36px; padding: 0 6px; line-height: 36px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wheel-item[aria-selected="true"] { color: var(--black); font-weight: 700; }
+
+@keyframes picker-fade { from { opacity: 0; } to { opacity: 1; } }
+
+@media (max-width: 480px) {
+  .picker { padding: 8px; }
+  .picker-panel { padding: 12px; }
+  .picker-wheels { gap: 4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .picker { animation: none; }
+}

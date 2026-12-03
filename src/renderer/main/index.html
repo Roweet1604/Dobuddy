@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- img-src adds data: only, for My Avatar's photo, which arrives from the app as a data: URL. Nothing remote. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dobuddy</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="picker.css">
+  <link rel="stylesheet" href="../../mascots/avatar/mascot.css">
+  <link rel="stylesheet" href="avatar.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Views are only hidden when another tab is chosen, so unsaved edits stay put. -->
+    <section id="view-tasks" class="view" role="tabpanel" aria-labelledby="tab-tasks">
+      <div id="room" class="room">
+        <svg class="room-window" viewBox="0 0 150 130" aria-hidden="true">
+          <rect x="4" y="4" width="142" height="122" rx="18" fill="#111111" stroke="#fff2cc" stroke-width="8"/>
+          <path d="M75 4v122M4 65h142" stroke="#fff2cc" stroke-width="5"/>
+          <circle cx="38" cy="34" r="15" fill="#ffd21f"/>
+          <circle cx="113" cy="30" r="2.5" fill="#ffffff"/>
+          <circle cx="103" cy="98" r="2.5" fill="#ffffff"/>
+          <circle cx="30" cy="104" r="2.5" fill="#ffffff"/>
+        </svg>
+        <div class="room-floor" aria-hidden="true"></div>
+        <div class="room-rug" aria-hidden="true"></div>
+        <svg class="room-plant" viewBox="0 0 76 108" aria-hidden="true">
+          <path d="M22 74c-34-30-24-70-4-74 4 24 8 40 4 74zm4 0c4-44 28-58 44-52-4 28-20 44-44 52z" fill="#6fc28b"/>
+          <path d="M0 66h50l-8 40h-34z" fill="#111111"/>
+        </svg>
+        <div id="room-actor" class="room-actor" role="img"></div>
+        <div class="room-text">
+          <p id="room-greeting" class="room-greeting"></p>
+          <p id="room-left" class="room-line"></p>
+          <p id="room-next" class="room-line"></p>
+        </div>
+      </div>
+
+      <div class="board">
+        <form id="task-form" class="task-form" novalidate>
+          <div class="form-row">
+            <input id="title" type="text" maxlength="200" placeholder="Pin a new task" aria-label="Task name" autocomplete="off">
+            <button id="submit" type="submit" class="btn btn-black">Pin it</button>
+          </div>
+          <div class="form-row">
+            <input id="due" type="hidden">
+            <button id="due-button" type="button" class="time-button pill" aria-haspopup="dialog"><span class="visually-hidden">Date and time: </span><span id="due-text"></span></button>
+            <label class="check"><input id="daily" type="checkbox"> Repeat daily</label>
+            <button id="cancel" type="button" class="btn btn-outline" hidden>Cancel</button>
+          </div>
+          <p id="error" class="error" role="alert"></p>
+        </form>
+
+        <div id="notes-scroll" class="notes-scroll" tabindex="-1">
+          <ul id="notes" class="notes" aria-label="Tasks"></ul>
+          <p id="empty" class="empty" hidden></p>
+          <details id="done-list" class="done-list" hidden>
+            <summary id="done-summary"></summary>
+            <ul id="done-items" class="done-items"></ul>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-mascots" class="view page" role="tabpanel" aria-labelledby="tab-mascots" hidden>
+      <header class="page-header">
+        <h1>Choose your mascot</h1>
+        <p>Your saved choice stands in your room.</p>
+      </header>
+      <div class="page-body">
+        <div id="mascot-cards" class="mascot-grid" role="radiogroup" aria-label="Mascot"></div>
+      </div>
+    </section>
+
+    <section id="view-settings" class="view page" role="tabpanel" aria-labelledby="tab-settings" hidden>
+      <header class="page-header">
+        <h1>Settings</h1>
+        <p>Changes apply after you save.</p>
+      </header>
+      <div class="page-body settings">
+        <label class="setting">Your name <input id="user-name" type="text" maxlength="40" autocomplete="off"></label>
+        <label class="setting">Snooze minutes <input id="snooze" type="number" min="1" max="240"></label>
+        <label class="setting">Morning summary at <input id="day-start" type="hidden"><button id="day-start-button" type="button" class="time-button" aria-haspopup="dialog"></button></label>
+        <label class="setting setting-check">
+          <span>Start with Windows <small>Installed app only</small></span>
+          <input id="startup" type="checkbox">
+        </label>
+        <button id="test" type="button" class="btn btn-purple test-button">Test reminder</button>
+      </div>
+    </section>
+
+    <!-- Settings and the mascot choice change only when saved here. Shown on Mascots and Settings. -->
+    <footer id="save-bar" class="save-bar" hidden>
+      <div class="save-state">
+        <span id="settings-status" role="status"></span>
+        <span id="settings-error" class="error" role="alert"></span>
+      </div>
+      <button id="discard" type="button" class="btn btn-outline" disabled>Discard</button>
+      <button id="save" type="button" class="btn btn-black" disabled>Save</button>
+    </footer>
+
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button id="tab-tasks" type="button" role="tab" aria-selected="true" aria-controls="view-tasks" data-view="tasks">Tasks</button>
+      <button id="tab-mascots" type="button" role="tab" aria-selected="false" aria-controls="view-mascots" data-view="mascots" tabindex="-1">Mascots<span class="dot" hidden><span class="visually-hidden"> (unsaved)</span></span></button>
+      <button id="tab-settings" type="button" role="tab" aria-selected="false" aria-controls="view-settings" data-view="settings" tabindex="-1">Settings<span class="dot" hidden><span class="visually-hidden"> (unsaved)</span></span></button>
+    </nav>
+  </div>
+
+  <!-- Wheel picker for a task's date and time and the morning summary time. Nothing changes until Set. -->
+  <div id="picker" class="picker" hidden>
+    <div id="picker-panel" class="picker-panel" role="dialog" aria-modal="true" aria-labelledby="picker-title">
+      <h2 id="picker-title" class="picker-title"></h2>
+      <div id="picker-quick" class="picker-quick"></div>
+      <div id="picker-wheels" class="picker-wheels"></div>
+      <div class="picker-actions">
+        <button id="picker-cancel" type="button" class="btn btn-outline">Cancel</button>
+        <button id="picker-set" type="button" class="btn btn-black">Set</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- My Avatar's photo editor. The draft changes only on Use photo, and is saved only by the Save bar. -->
+  <div id="avatar-editor" class="picker" hidden>
+    <div id="avatar-editor-panel" class="picker-panel avatar-editor-panel" role="dialog" aria-modal="true" aria-labelledby="avatar-editor-title" aria-describedby="avatar-editor-help">
+      <h2 id="avatar-editor-title" class="picker-title">Fit your photo</h2>
+      <p id="avatar-editor-help" class="avatar-editor-help">Drag the photo to move it. Zoom with the slider.</p>
+      <div class="avatar-editor-body">
+        <canvas id="avatar-crop" class="avatar-crop" width="400" height="400" tabindex="0" role="img" aria-label="Your photo in the circle. Drag it, or use the arrow keys, to move it. Plus and minus zoom."></canvas>
+        <figure class="avatar-live-box">
+          <div id="avatar-live" class="avatar-live" aria-hidden="true"></div>
+          <figcaption>Preview</figcaption>
+        </figure>
+      </div>
+      <label class="avatar-zoom">Zoom <input id="avatar-zoom" type="range" min="1" max="4" step="0.01" value="1"></label>
+      <div class="picker-actions">
+        <button id="avatar-cancel" type="button" class="btn btn-outline">Cancel</button>
+        <button id="avatar-use" type="button" class="btn btn-black">Use photo</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../mascots/acrobat/mascot.js"></script>
+  <script src="../../mascots/bolt/mascot.js"></script>
+  <script src="../../mascots/nova/mascot.js"></script>
+  <script src="../../mascots/wren/mascot.js"></script>
+  <script src="../../mascots/theo/mascot.js"></script>
+  <script src="../../mascots/ohm/mascot.js"></script>
+  <script src="../../mascots/avatar/mascot.js"></script>
+  <script src="board.js"></script>
+  <script src="datetime.js"></script>
+  <script src="picker.js"></script>
+  <script src="avatar.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

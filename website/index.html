@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dobuddy: a todo app with a buddy who reminds you</title>
+  <meta name="description" content="Dobuddy is a free Windows todo app. A little buddy pops up on your screen and tells you what to do today. No account, nothing uploaded.">
+  <meta name="theme-color" content="#4b2a8c">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Dobuddy">
+  <meta property="og:description" content="A little buddy pops up on your screen and tells you what to do today. Free for Windows 10 and 11.">
+  <link rel="icon" href="img/dobuddy-icon.svg" type="image/svg+xml">
+  <link rel="icon" href="img/icon-512.png" type="image/png" sizes="512x512">
+  <link rel="apple-touch-icon" href="img/icon-512.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Dobuddy, back to top">
+      <img src="img/dobuddy-icon.svg" alt="" width="40" height="40">
+      <span>Dobuddy</span>
+    </a>
+    <nav class="topnav" aria-label="Page sections">
+      <a href="#how">How it works</a>
+      <a href="#screens">Screenshots</a>
+      <a href="#buddies">Buddies</a>
+      <a href="#install">Install</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn btn-yellow btn-small" data-download href="#install">Download</a>
+  </header>
+
+  <main id="main">
+    <!-- 1. Hero -->
+    <section id="top" class="hero">
+      <div class="hero-text">
+        <h1>Dobuddy</h1>
+        <p class="promise">A little buddy pops up on your screen and tells you what to do today.</p>
+        <a class="btn btn-yellow btn-big" data-download href="#install">
+          <svg class="win-logo" viewBox="0 0 16 16" aria-hidden="true"><path d="M0 0h7.5v7.5H0zM8.5 0H16v7.5H8.5zM0 8.5h7.5V16H0zM8.5 8.5H16V16H8.5z"/></svg>
+          <span data-download-label>Download for Windows</span>
+        </a>
+        <p class="fine">Free · Windows 10 and 11 · <span data-size>about 116 MB</span></p>
+      </div>
+
+      <!-- A demo of the reminder: Ohm hops in the room and the bubble works like the real one. -->
+      <div class="stage" aria-label="Example reminder from Ohm">
+        <svg class="stage-window" viewBox="0 0 150 130" aria-hidden="true">
+          <rect x="4" y="4" width="142" height="122" rx="18" fill="#111111" stroke="#fff2cc" stroke-width="8"/>
+          <path d="M75 4v122M4 65h142" stroke="#fff2cc" stroke-width="5"/>
+          <circle cx="38" cy="34" r="15" fill="#ffd21f"/>
+          <circle cx="113" cy="30" r="2.5" fill="#ffffff"/>
+          <circle cx="103" cy="98" r="2.5" fill="#ffffff"/>
+          <circle cx="30" cy="104" r="2.5" fill="#ffffff"/>
+        </svg>
+        <div class="stage-floor" aria-hidden="true"></div>
+        <div class="stage-rug" aria-hidden="true"></div>
+        <div class="bubble" id="demo-bubble" role="status">
+          <p class="bubble-hi">Hey Sam!</p>
+          <p class="bubble-line" id="demo-line">Hey, quick thing for you.</p>
+          <p class="bubble-task" id="demo-task">Water the plants</p>
+          <div class="bubble-buttons" id="demo-buttons">
+            <button type="button" class="bubble-done" id="demo-done">Done</button>
+            <button type="button" class="bubble-snooze" id="demo-snooze">Snooze</button>
+          </div>
+        </div>
+        <img class="stage-buddy" id="demo-buddy" src="img/mascots/ohm-idle.png" alt="Ohm, a small blue robot" width="192" height="256">
+      </div>
+    </section>
+
+    <!-- 2. How it works -->
+    <section id="how" class="section">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li class="card step">
+          <span class="step-num" aria-hidden="true">1</span>
+          <h3>Add your tasks</h3>
+          <p>Pin a task, pick a day and time, and tick <b>Repeat daily</b> for things you do every day.</p>
+          <div class="mini-note" aria-hidden="true"><b>Water the plants</b><span>8:15 PM, daily</span></div>
+        </li>
+        <li class="card step">
+          <span class="step-num" aria-hidden="true">2</span>
+          <h3>Pick a buddy</h3>
+          <p>Choose one of six buddies, or put your own face on one. Your buddy lives in a little room above your tasks.</p>
+          <div class="mini-buddies" aria-hidden="true">
+            <img src="img/mascots/wren-idle.png" alt="" width="64" height="85">
+            <img src="img/mascots/bolt.svg" alt="" width="64" height="77">
+            <img src="img/mascots/theo-idle.png" alt="" width="64" height="85">
+          </div>
+        </li>
+        <li class="card step">
+          <span class="step-num" aria-hidden="true">3</span>
+          <h3>Get reminded</h3>
+          <p>When a task is due, your buddy pops up on screen. Click <b>Done</b>, or <b>Snooze</b> and it comes back in 10 minutes.</p>
+          <div class="mini-buttons" aria-hidden="true"><span class="bubble-done">Done</span><span class="bubble-snooze">Snooze</span></div>
+        </li>
+      </ol>
+      <p class="aside">Every morning it also shows a short summary of today's and overdue tasks. If your PC is locked or asleep, it waits and tells you what you missed.</p>
+    </section>
+
+    <!-- 3. Screenshots -->
+    <section id="screens" class="section section-purple">
+      <h2>See it in action</h2>
+      <p class="lead">Real screenshots of Dobuddy, with sample tasks.</p>
+      <div class="tabs" role="tablist" aria-label="Screenshots">
+        <button type="button" role="tab" id="tab-tasks" aria-controls="shot-tasks" aria-selected="true">Tasks</button>
+        <button type="button" role="tab" id="tab-reminder" aria-controls="shot-reminder" aria-selected="false" tabindex="-1">Reminder</button>
+        <button type="button" role="tab" id="tab-mascots" aria-controls="shot-mascots" aria-selected="false" tabindex="-1">Mascots</button>
+        <button type="button" role="tab" id="tab-avatar" aria-controls="shot-avatar" aria-selected="false" tabindex="-1">My Avatar</button>
+        <button type="button" role="tab" id="tab-settings" aria-controls="shot-settings" aria-selected="false" tabindex="-1">Settings</button>
+      </div>
+      <div class="shots">
+        <figure class="shot" id="shot-tasks" role="tabpanel" aria-labelledby="tab-tasks" tabindex="0">
+          <img src="img/shot-tasks.png" alt="The Tasks tab: Theo stands in a purple room saying Hey Sam, 3 tasks left today, above task notes with Done buttons." width="702" height="902" loading="lazy">
+          <figcaption>Your buddy's room, with your tasks pinned below it. Overdue tasks turn pink.</figcaption>
+        </figure>
+        <figure class="shot" id="shot-reminder" role="tabpanel" aria-labelledby="tab-reminder" tabindex="0" hidden>
+          <img src="img/shot-reminder.png" alt="A reminder on the desktop: Theo walks in under a bubble saying Call the dentist about Friday, with Done and Snooze buttons." width="450" height="438" loading="lazy">
+          <figcaption>A reminder pops up over whatever you are doing, at the bottom of your screen.</figcaption>
+        </figure>
+        <figure class="shot" id="shot-mascots" role="tabpanel" aria-labelledby="tab-mascots" tabindex="0" hidden>
+          <img src="img/shot-mascots.png" alt="The Mascots tab: six mascot cards, Acrobat, Bolt, Nova, Wren, Theo and Ohm, each with a Preview button." width="702" height="902" loading="lazy">
+          <figcaption>Pick your buddy. Preview shows it on screen before you save.</figcaption>
+        </figure>
+        <figure class="shot" id="shot-avatar" role="tabpanel" aria-labelledby="tab-avatar" tabindex="0" hidden>
+          <img src="img/shot-my-avatar.png" alt="The My Avatar card: Wren wearing a cartoon face, with Body, Face style and Face mode choices." width="649" height="422" loading="lazy">
+          <figcaption>My Avatar puts a photo on any buddy's face. Here the sample photo is the Dobuddy face.</figcaption>
+        </figure>
+        <figure class="shot" id="shot-settings" role="tabpanel" aria-labelledby="tab-settings" tabindex="0" hidden>
+          <img src="img/shot-settings.png" alt="The Settings tab: your name, snooze minutes, morning summary time, Start with Windows and a Test reminder button." width="702" height="902" loading="lazy">
+          <figcaption>Your name, snooze length, morning summary time and Start with Windows.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 4. Buddies -->
+    <section id="buddies" class="section">
+      <h2>Meet the buddies</h2>
+      <p class="lead">Each one has its own way of showing up, and its own little celebration when you finish.</p>
+      <ul class="buddies">
+        <li class="card buddy"><div class="buddy-art"><img src="img/mascots/acrobat.svg" alt="" width="72" height="132"></div><h3>Acrobat</h3><p>Energetic. Drops in upside down and spins when you finish.</p></li>
+        <li class="card buddy"><div class="buddy-art"><img src="img/mascots/bolt.svg" alt="" width="104" height="125"></div><h3>Bolt</h3><p>Calm and precise. Walks in along the bottom and nods when done.</p></li>
+        <li class="card buddy"><div class="buddy-art"><img src="img/mascots/nova.svg" alt="" width="104" height="114"></div><h3>Nova</h3><p>Cheerful. Floats in from the side and loops when you finish.</p></li>
+        <li class="card buddy" data-cheer="img/mascots/wren-cheer0.png"><div class="buddy-art"><img src="img/mascots/wren-idle.png" alt="" width="96" height="128"></div><h3>Wren</h3><p>Bold explorer. Slides down a rope from the top and climbs back up.</p></li>
+        <li class="card buddy" data-cheer="img/mascots/theo-cheer0.png"><div class="buddy-art"><img src="img/mascots/theo-idle.png" alt="" width="96" height="128"></div><h3>Theo</h3><p>Easygoing and friendly. Strolls in along the bottom and cheers when done.</p></li>
+        <li class="card buddy" data-cheer="img/mascots/ohm-cheer0.png"><div class="buddy-art"><img src="img/mascots/ohm-idle.png" alt="" width="96" height="128"></div><h3>Ohm</h3><p>Bouncy and playful. Jumps in from the side and cheers when done.</p></li>
+      </ul>
+
+      <div class="card avatar-feature">
+        <img src="img/shot-my-avatar.png" alt="The My Avatar card with Wren wearing a cartoon face." width="649" height="422" loading="lazy">
+        <div>
+          <h3>My Avatar: your face, any body</h3>
+          <p>Choose a photo, fit it in the circle, and pick which buddy wears it. It moves and talks just like that buddy.</p>
+          <ul class="ticks">
+            <li><b>Blend into costume</b> fits your face inside the buddy's hood, helmet or hair.</li>
+            <li><b>Replace head</b> swaps the whole head for your photo, in a circle, rounded or oval shape, with an optional border.</li>
+            <li><b>Face style</b> shows the photo as taken, or with a soft or strong cartoon look.</li>
+            <li>The photo is kept only on your PC and is never uploaded.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Install -->
+    <section id="install" class="section section-cream-dark">
+      <h2>Install in a minute</h2>
+      <div class="install">
+        <ol class="install-steps">
+          <li>
+            <h3>Download the installer</h3>
+            <p>Click the button to get <code>Dobuddy-Setup.exe</code> (<span data-size>about 116 MB</span>).</p>
+            <a class="btn btn-yellow" data-download href="#install"><span data-download-label>Download for Windows</span></a>
+          </li>
+          <li>
+            <h3>Run it</h3>
+            <p>Open the file from your Downloads folder. Dobuddy installs, adds a Start menu and desktop shortcut, and opens.</p>
+          </li>
+          <li>
+            <h3>If Windows shows a blue box</h3>
+            <p>You may see <b>"Windows protected your PC"</b>. Click <b>More info</b>, then <b>Run anyway</b>.</p>
+            <p class="small">This happens because Dobuddy is new and not yet code-signed, so Windows doesn't recognise it yet. It is not a sign of a virus.</p>
+            <div class="smartscreen" aria-hidden="true">
+              <p class="ss-title">Windows protected your PC</p>
+              <p class="ss-body">Microsoft Defender SmartScreen prevented an unrecognised app from starting.</p>
+              <p class="ss-link">More info</p>
+              <div class="ss-buttons"><span class="ss-run">Run anyway</span><span class="ss-dont">Don't run</span></div>
+            </div>
+          </li>
+        </ol>
+        <div class="card uninstall">
+          <h3>Uninstall</h3>
+          <p>Open <b>Settings → Apps → Installed apps</b>, find <b>Dobuddy</b>, click <b>⋯</b> and choose <b>Uninstall</b>.</p>
+          <p>Your tasks are kept in case you reinstall. To remove them too, delete the folder <code>%APPDATA%\Dobuddy</code>.</p>
+          <h3>Closing and quitting</h3>
+          <p>Closing the window keeps Dobuddy running in the tray, next to the clock, so reminders still arrive. To quit, right-click the tray icon and choose <b>Quit</b>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Privacy -->
+    <section id="privacy" class="section">
+      <div class="card privacy">
+        <img src="img/mascots/bolt.svg" alt="" width="104" height="125">
+        <div>
+          <h2>Your stuff stays on your PC</h2>
+          <ul class="ticks">
+            <li>No account, no sign-in, no email.</li>
+            <li>Your tasks, settings and photo are saved only on your own computer.</li>
+            <li>Nothing is uploaded, and Dobuddy works without the internet.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. FAQ -->
+    <section id="faq" class="section">
+      <h2>Questions</h2>
+      <div class="faq">
+        <details>
+          <summary>Is Dobuddy free?</summary>
+          <p>Yes, completely free. No ads and no paid version.</p>
+        </details>
+        <details>
+          <summary>Does it work on Mac or Linux?</summary>
+          <p>Not yet. Dobuddy is for Windows 10 and Windows 11.</p>
+        </details>
+        <details>
+          <summary>Will a reminder interrupt a full-screen game or video?</summary>
+          <p>Your buddy appears on top of other windows but doesn't take the keyboard away from what you are doing. If you don't answer, it hides after a minute and tries again later, three times in total.</p>
+        </details>
+        <details>
+          <summary>Where are my tasks saved?</summary>
+          <p>In <code>%APPDATA%\Dobuddy</code> on your PC. Nothing is sent anywhere.</p>
+        </details>
+        <details>
+          <summary>How do I update to a new version?</summary>
+          <p>Download the installer again and run it. Your tasks and settings are kept.</p>
+        </details>
+        <details>
+          <summary>It used to be called Mascot Todo. Are my tasks still there?</summary>
+          <p>Yes. The first time Dobuddy starts, it copies your Mascot Todo tasks, settings and photo across.</p>
+        </details>
+        <details>
+          <summary>Why does Windows warn me when I install it?</summary>
+          <p>Dobuddy is new and not yet code-signed, so Windows SmartScreen doesn't recognise it. Click <b>More info</b> and then <b>Run anyway</b>.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-brand">
+      <img src="img/dobuddy-icon.svg" alt="" width="48" height="48">
+      <div>
+        <p><b>Dobuddy</b> <span data-version>0.1.0</span></p>
+        <p>Made by Rohit.</p>
+      </div>
+    </div>
+    <div class="footer-links">
+      <a class="btn btn-yellow btn-small" data-download href="#install"><span data-download-label>Download for Windows</span></a>
+      <a data-repo-link href="#" hidden>Source on GitHub</a>
+    </div>
+    <p class="credits">
+      Wren, Theo and Ohm are from <a href="https://www.kenney.nl/assets/toon-characters-1">Toon Characters 1 by Kenney</a> (CC0).
+      Fonts: Bricolage Grotesque and Figtree (SIL Open Font License).
+    </p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

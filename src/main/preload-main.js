@@ -1,0 +1,15 @@
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('api', {
+  getState: () => ipcRenderer.invoke('state:get'),
+  addTask: (input) => ipcRenderer.invoke('task:add', input),
+  updateTask: (id, input) => ipcRenderer.invoke('task:update', id, input),
+  deleteTask: (id) => ipcRenderer.invoke('task:delete', id),
+  completeTask: (id) => ipcRenderer.invoke('task:done', id),
+  reopenTask: (id) => ipcRenderer.invoke('task:reopen', id),
+  saveSettings: (input, photo) => ipcRenderer.invoke('settings:save', input, photo),
+  getAvatarPhoto: () => ipcRenderer.invoke('avatar:get'),
+  chooseAvatarPhoto: () => ipcRenderer.invoke('avatar:choose'),
+  testReminder: (mascot, avatar) => ipcRenderer.send('reminder:test', mascot, avatar),
+  onState: (handler) => ipcRenderer.on('state:changed', (_event, state) => handler(state)),
+});

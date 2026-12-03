@@ -1,0 +1,56 @@
+/* My Avatar: its card on the Mascots tab and the photo editor. The face itself is styled in mascots/avatar/mascot.css. */
+
+/* The card spans the grid: the mascot on the left, its controls on the right. */
+.avatar-card {
+  grid-column: 1 / -1; display: grid; grid-template-columns: minmax(130px, 170px) minmax(0, 1fr);
+  grid-template-areas: "pick controls" "pick preview"; gap: 10px 14px;
+}
+.avatar-card > .mascot-pick { grid-area: pick; }
+.avatar-card > .avatar-controls { grid-area: controls; }
+.avatar-card > .btn { grid-area: preview; align-self: end; }
+.avatar-card .mascot-art { height: 150px; }
+.avatar-art svg, .avatar-art img { height: 136px; }
+
+.avatar-controls { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.avatar-body { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.avatar-body select {
+  flex: 1 1 auto; min-width: 0; height: 40px; padding: 0 12px; border: 2px solid var(--purple); border-radius: 20px;
+  background: var(--white); color: var(--ink); font: inherit; font-weight: 400;
+}
+.avatar-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Replace head's options: shape and border side by side, wrapping one per row when narrow. */
+.avatar-head-options { display: flex; flex-direction: column; gap: 8px; padding: 8px 10px; border-radius: 14px; background: var(--cream); }
+.avatar-pair { display: flex; flex-wrap: wrap; gap: 8px; }
+.avatar-pair > .avatar-body { flex: 1 1 150px; min-width: 0; }
+.avatar-size { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; }
+.avatar-size input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--purple); }
+.avatar-size-value { flex: none; min-width: 3.5em; text-align: right; font-weight: 400; }
+.avatar-privacy { font-size: 12px; }
+.avatar-hint { padding: 6px 12px; border-radius: 12px; background: var(--cream); font-size: 13px; font-weight: 600; }
+
+/* ---------- Editor ---------- */
+
+.avatar-editor-panel { width: min(100%, 420px); }
+.avatar-editor-help { font-size: 13px; }
+.avatar-editor-body { display: flex; align-items: center; justify-content: center; gap: 14px; }
+/* VIEW in avatar.js. Shrinks in short windows; dragging allows for that. */
+.avatar-crop {
+  flex: none; width: 200px; height: 200px; max-height: calc(100vh - 290px); max-width: calc(100vh - 290px); min-width: 120px; min-height: 120px;
+  border-radius: 16px; background: var(--white); cursor: grab; touch-action: none;
+}
+.avatar-crop:active { cursor: grabbing; }
+.avatar-live-box { flex: 0 1 140px; min-width: 0; margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; }
+.avatar-live {
+  display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 150px; padding-top: 6px;
+  overflow: hidden; border-radius: 14px; background: var(--purple);
+}
+.avatar-live svg:not(.avatar-layer), .avatar-live img { display: block; width: auto; height: 136px; }
+.avatar-zoom { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 600; }
+.avatar-zoom input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--purple); }
+
+@media (max-width: 480px) {
+  .avatar-card { grid-template-columns: minmax(0, 1fr); grid-template-areas: "pick" "controls" "preview"; }
+  .avatar-editor-body { gap: 10px; }
+  .avatar-live { height: 120px; }
+  .avatar-live svg:not(.avatar-layer), .avatar-live img { height: 108px; }
+}

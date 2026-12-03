@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="bolt-svg" width="110" height="132" viewBox="0 0 100 120" aria-hidden="true">
+    <rect x="16" y="60" width="9" height="26" rx="4" fill="#6f8299"/>
+    <rect x="75" y="60" width="9" height="26" rx="4" fill="#6f8299"/>
+    <g class="bolt-leg-l">
+      <rect x="34" y="94" width="11" height="18" rx="3" fill="#6f8299"/>
+      <rect x="31" y="110" width="17" height="8" rx="3" fill="#56657a"/>
+    </g>
+    <g class="bolt-leg-r">
+      <rect x="55" y="94" width="11" height="18" rx="3" fill="#6f8299"/>
+      <rect x="52" y="110" width="17" height="8" rx="3" fill="#56657a"/>
+    </g>
+    <rect x="26" y="57" width="48" height="38" rx="5" fill="#8ea3ba" stroke="#56657a" stroke-width="2"/>
+    <rect x="36" y="65" width="28" height="14" rx="2" fill="#c9d6e3"/>
+    <circle cx="42" cy="72" r="2" fill="#ffb547"/>
+    <circle cx="50" cy="72" r="2" fill="#5ef0e6"/>
+    <circle cx="58" cy="72" r="2" fill="#56657a"/>
+    <rect x="45" y="52" width="10" height="6" fill="#56657a"/>
+    <g class="bolt-head">
+      <line x1="50" y1="6" x2="50" y2="16" stroke="#56657a" stroke-width="2.5"/>
+      <circle class="bolt-light" cx="50" cy="5" r="4" fill="#ffb547"/>
+      <rect x="22" y="16" width="56" height="36" rx="6" fill="#8ea3ba" stroke="#56657a" stroke-width="2"/>
+      <rect x="29" y="23" width="42" height="22" rx="4" fill="#1f2a38"/>
+      <circle cx="40" cy="33" r="4.5" fill="#5ef0e6"/>
+      <circle cx="60" cy="33" r="4.5" fill="#5ef0e6"/>
+      <rect x="43" y="40" width="14" height="2" rx="1" fill="#5ef0e6"/>
+    </g>
+  </svg>
