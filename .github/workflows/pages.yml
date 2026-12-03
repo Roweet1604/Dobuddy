@@ -1,5 +1,8 @@
 # Publishes the website/ folder to GitHub Pages on every push to main.
 # One-time setup: repository Settings > Pages > Build and deployment > Source: GitHub Actions.
+#
+# Two jobs, as in the actions/deploy-pages README: "build" uploads the site, and "deploy" starts only once that
+# upload has finished. Deploying in the same job as the upload can fail with "Found 0 artifact(s)" (actions/deploy-pages#451).
 name: Website
 
 on:
@@ -18,16 +21,26 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Pages
+        uses: actions/configure-pages@v6
+      # Named github-pages by default, which deploy-pages looks for. Hidden files are left out (website/ has none).
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: website
+
   deploy:
+    needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: website
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
