@@ -45,10 +45,12 @@ code { font-size: 0.92em; background: var(--white); border: 2px solid var(--blac
 .btn-yellow { background: var(--yellow); }
 .btn-small { min-height: 40px; padding: 0 18px; font-size: 15px; box-shadow: 3px 3px 0 var(--black); }
 .btn-big { min-height: 68px; padding: 0 34px; font: 800 clamp(20px, 3vw, 24px) var(--heading); }
-.win-logo { width: 22px; height: 22px; fill: currentColor; flex: none; }
+/* A plain shopping-bag icon for the Microsoft Store buttons (not Microsoft's logo). */
+.bag-icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; flex: none; }
+.btn-small .bag-icon { width: 18px; height: 18px; }
+.btn-big .bag-icon { width: 26px; height: 26px; }
 /* While there is no installer to link to. */
 .btn.is-soon { background: var(--white); color: var(--purple-dark); box-shadow: none; cursor: default; border-style: dashed; transform: none; }
-.btn.is-soon .win-logo { display: none; }
 
 /* ---------- Top bar ---------- */
 
@@ -70,7 +72,11 @@ code { font-size: 0.92em; background: var(--white); border: 2px solid var(--blac
 }
 .hero h1 { color: var(--yellow); font-size: clamp(56px, 10vw, 104px); font-weight: 800; letter-spacing: -0.02em; -webkit-text-stroke: 2px var(--black); paint-order: stroke fill; text-shadow: 5px 5px 0 var(--black); }
 .promise { font-size: clamp(21px, 2.6vw, 27px); line-height: 1.35; max-width: 30ch; margin-bottom: 28px; }
-.fine { margin-top: 18px; color: var(--cream); font-size: 15px; }
+.alt-download { margin-top: 18px; font-size: 16px; }
+.alt-download a { color: var(--white); font-weight: 600; text-underline-offset: 3px; }
+.alt-download a:hover { color: var(--yellow); }
+.alt-download a.is-soon { text-decoration: none; opacity: 0.8; }
+.fine { margin-top: 6px; color: var(--cream); font-size: 15px; }
 
 /* The room from the app's Tasks tab. */
 .stage {
@@ -177,6 +183,16 @@ code { font-size: 0.92em; background: var(--white); border: 2px solid var(--blac
   background: var(--purple); color: var(--yellow); border: var(--line); border-radius: 50%; font: 800 20px var(--heading);
 }
 .install-steps .btn { margin-top: 6px; }
+.install-options { display: grid; gap: 28px; }
+.option { padding: 28px; }
+.option > h3 { font-size: 26px; }
+.option > .install-steps { margin-top: 24px; }
+.option-store { border-width: 4px; box-shadow: 8px 8px 0 var(--purple); }
+.option-store .ticks { margin: 14px 0 22px; }
+.tag {
+  display: inline-block; margin: 0 0 12px; padding: 3px 12px; background: var(--purple); color: var(--yellow);
+  border: 2px solid var(--black); border-radius: 999px; font-weight: 700; font-size: 14px; letter-spacing: 0.02em;
+}
 .small { font-size: 15px; }
 /* A sketch of the SmartScreen box, so people know it when they see it. */
 .smartscreen { max-width: 360px; margin-top: 14px; padding: 18px; background: #0f5ab4; color: var(--white); border: var(--line); border-radius: 12px; font-size: 14px; }
@@ -229,6 +245,9 @@ code { font-size: 0.92em; background: var(--white); border: 2px solid var(--blac
 }
 @media (max-width: 600px) {
   body { font-size: 16px; }
+  .option { padding: 22px; }
+  .option .btn { width: 100%; }
+  .install-steps li { padding-left: 52px; }
   .section { padding-block: 56px; }
   .steps, .buddies { grid-template-columns: 1fr; }
   .step:nth-child(n) { transform: none; }

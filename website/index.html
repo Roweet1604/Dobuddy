@@ -45,7 +45,7 @@
       <a href="#install">Install</a>
       <a href="#faq">FAQ</a>
     </nav>
-    <a class="btn btn-yellow btn-small" data-download href="#install">Download</a>
+    <a class="btn btn-yellow btn-small" data-store href="https://apps.microsoft.com/detail/9NQG3ZCD83WS"><svg class="bag-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8h15l-1.3 12.1a2 2 0 0 1-2 1.9H7.8a2 2 0 0 1-2-1.9z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg><span>Microsoft Store</span></a>
   </header>
 
   <main id="main">
@@ -54,11 +54,12 @@
       <div class="hero-text">
         <h1>Dobuddy</h1>
         <p class="promise">A little buddy pops up on your screen and tells you what to do today.</p>
-        <a class="btn btn-yellow btn-big" data-download href="#install">
-          <svg class="win-logo" viewBox="0 0 16 16" aria-hidden="true"><path d="M0 0h7.5v7.5H0zM8.5 0H16v7.5H8.5zM0 8.5h7.5V16H0zM8.5 8.5H16V16H8.5z"/></svg>
-          <span data-download-label>Download for Windows</span>
+        <a class="btn btn-yellow btn-big" data-store href="https://apps.microsoft.com/detail/9NQG3ZCD83WS">
+          <svg class="bag-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8h15l-1.3 12.1a2 2 0 0 1-2 1.9H7.8a2 2 0 0 1-2-1.9z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg>
+          <span>Get it from Microsoft Store</span>
         </a>
-        <p class="fine">Free · Windows 10 and 11 · <span data-size>about 116 MB</span></p>
+        <p class="alt-download"><a data-download href="#install">Download installer (.exe)</a></p>
+        <p class="fine">Free · Windows 10 and 11</p>
       </div>
 
       <!-- A demo of the reminder: Ohm hops in the room and the bubble works like the real one. -->
@@ -180,32 +181,49 @@
     <section id="install" class="section section-cream-dark">
       <h2>Install in a minute</h2>
       <div class="install">
-        <ol class="install-steps">
-          <li>
-            <h3>Download the installer</h3>
-            <p>Click the button to get <code>Dobuddy-Setup.exe</code> (<span data-size>about 116 MB</span>).</p>
-            <a class="btn btn-yellow" data-download href="#install"><span data-download-label>Download for Windows</span></a>
-          </li>
-          <li>
-            <h3>Run it</h3>
-            <p>Open the file from your Downloads folder. Dobuddy installs, adds a Start menu and desktop shortcut, and opens.</p>
-          </li>
-          <li>
-            <h3>If Windows shows a blue box</h3>
-            <p>You may see <b>"Windows protected your PC"</b>. Click <b>More info</b>, then <b>Run anyway</b>.</p>
-            <p class="small">This happens because Dobuddy is new and not yet code-signed, so Windows doesn't recognise it yet. It is not a sign of a virus.</p>
-            <div class="smartscreen" aria-hidden="true">
-              <p class="ss-title">Windows protected your PC</p>
-              <p class="ss-body">Microsoft Defender SmartScreen prevented an unrecognised app from starting.</p>
-              <p class="ss-link">More info</p>
-              <div class="ss-buttons"><span class="ss-run">Run anyway</span><span class="ss-dont">Don't run</span></div>
-            </div>
-          </li>
-        </ol>
+        <div class="install-options">
+          <div class="card option option-store">
+            <p class="tag">Recommended</p>
+            <h3>Microsoft Store</h3>
+            <ul class="ticks">
+              <li>No Windows warning: the Store version is signed by Microsoft.</li>
+              <li>Updates itself automatically.</li>
+            </ul>
+            <a class="btn btn-yellow" data-store href="https://apps.microsoft.com/detail/9NQG3ZCD83WS"><svg class="bag-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8h15l-1.3 12.1a2 2 0 0 1-2 1.9H7.8a2 2 0 0 1-2-1.9z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg><span>Get it from Microsoft Store</span></a>
+          </div>
+
+          <div class="card option">
+            <h3>Direct download (.exe)</h3>
+            <p>For PCs that can't use the Microsoft Store.</p>
+            <ol class="install-steps">
+              <li>
+                <h3>Download the installer</h3>
+                <p>Click the button to get <code>Dobuddy-Setup.exe</code> (<span data-size>about 116 MB</span>).</p>
+                <a class="btn btn-yellow" data-download href="#install"><span data-download-label>Download installer (.exe)</span></a>
+              </li>
+              <li>
+                <h3>Run it</h3>
+                <p>Open the file from your Downloads folder. Dobuddy installs, adds a Start menu and desktop shortcut, and opens.</p>
+              </li>
+              <li>
+                <h3>If Windows shows a blue box</h3>
+                <p>You may see <b>"Windows protected your PC"</b>. Click <b>More info</b>, then <b>Run anyway</b>.</p>
+                <p class="small">This happens because Dobuddy is new and not yet code-signed, so Windows doesn't recognise it yet. It is not a sign of a virus.</p>
+                <div class="smartscreen" aria-hidden="true">
+                  <p class="ss-title">Windows protected your PC</p>
+                  <p class="ss-body">Microsoft Defender SmartScreen prevented an unrecognised app from starting.</p>
+                  <p class="ss-link">More info</p>
+                  <div class="ss-buttons"><span class="ss-run">Run anyway</span><span class="ss-dont">Don't run</span></div>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </div>
         <div class="card uninstall">
           <h3>Uninstall</h3>
           <p>Open <b>Settings → Apps → Installed apps</b>, find <b>Dobuddy</b>, click <b>⋯</b> and choose <b>Uninstall</b>.</p>
-          <p>Your tasks are kept in case you reinstall. To remove them too, delete the folder <code>%APPDATA%\Dobuddy</code>.</p>
+          <p>With the direct download, your tasks are kept in case you reinstall. To remove them too, delete the folder <code>%APPDATA%\Dobuddy</code>.</p>
+          <p>Uninstalling the Store version can remove its tasks along with it, so use <b>Export tasks</b> in Settings first if you want to keep them.</p>
           <h3>Closing and quitting</h3>
           <p>Closing the window keeps Dobuddy running in the tray, next to the clock, so reminders still arrive. To quit, right-click the tray icon and choose <b>Quit</b>.</p>
         </div>
@@ -252,12 +270,20 @@
           <p>Press <b>Ctrl + Alt + Shift + T</b> anywhere, type the task, and press Enter. You can change or turn off the shortcut in Settings.</p>
         </details>
         <details>
+          <summary>Store version or direct download?</summary>
+          <p>Pick the <b>Microsoft Store</b> version if you can. It is signed by Microsoft, updates itself and shows no Windows warning. The direct installer (<code>Dobuddy-Setup.exe</code>) is for people who can't use the Store, for example on a PC where the Store is turned off.</p>
+        </details>
+        <details>
+          <summary>Can I move my tasks between them?</summary>
+          <p>Yes. The Store version and the direct download keep their data separately, so tasks don't carry over by themselves. In the one you're leaving, open Settings and choose <b>Export tasks</b>. Then in the other, open Settings and choose <b>Import tasks</b>.</p>
+        </details>
+        <details>
           <summary>Where are my tasks saved?</summary>
           <p>In <code>%APPDATA%\Dobuddy</code> on your PC. Nothing is sent anywhere. Settings has <b>Export tasks</b>, <b>Import tasks</b> and <b>Back up now</b>.</p>
         </details>
         <details>
           <summary>How do I update to a new version?</summary>
-          <p>Dobuddy checks for updates once a day, downloads them quietly and offers <b>Restart to update</b>. You can turn this off in Settings, and download the installer again whenever you like. Your tasks and settings are kept.</p>
+          <p>The Microsoft Store version is updated by the Store automatically. The direct download checks for updates once a day, downloads them quietly and offers <b>Restart to update</b>; you can turn this off in Settings, and download the installer again whenever you like. Either way, your tasks and settings are kept.</p>
         </details>
         <details>
           <summary>It used to be called Mascot Todo. Are my tasks still there?</summary>
@@ -269,7 +295,7 @@
         </details>
         <details>
           <summary>Why does Windows warn me when I install it?</summary>
-          <p>Dobuddy is new and not yet code-signed, so Windows SmartScreen doesn't recognise it. Click <b>More info</b> and then <b>Run anyway</b>.</p>
+          <p>That only happens with the direct download. It is new and not yet code-signed, so Windows SmartScreen doesn't recognise it: click <b>More info</b> and then <b>Run anyway</b>. The Microsoft Store version is signed by Microsoft and shows no warning.</p>
         </details>
       </div>
     </section>
@@ -284,7 +310,8 @@
       </div>
     </div>
     <div class="footer-links">
-      <a class="btn btn-yellow btn-small" data-download href="#install"><span data-download-label>Download for Windows</span></a>
+      <a class="btn btn-yellow btn-small" data-store href="https://apps.microsoft.com/detail/9NQG3ZCD83WS"><svg class="bag-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8h15l-1.3 12.1a2 2 0 0 1-2 1.9H7.8a2 2 0 0 1-2-1.9z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg><span>Get it from Microsoft Store</span></a>
+      <a data-download href="#install">Download installer (.exe)</a>
       <a data-repo-link href="https://github.com/Roweet1604/Dobuddy">Source on GitHub</a>
       <a data-issues-link href="https://github.com/Roweet1604/Dobuddy/issues/new/choose">Report a problem</a>
       <a href="privacy.html">Privacy policy</a>

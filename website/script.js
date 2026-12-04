@@ -4,8 +4,10 @@ const CONFIG = {
   githubUser: 'Roweet1604',
   repo: 'Dobuddy',
   version: '0.1.1',
-  // The installer's size, shown next to the buttons.
+  // The installer's size, shown next to the direct-download button.
   size: '116 MB',
+  // Dobuddy's Microsoft Store page (Store ID 9NQG3ZCD83WS). Store buttons always link here.
+  storeUrl: 'https://apps.microsoft.com/detail/9NQG3ZCD83WS',
   // Points at the newest release, so it never changes between versions.
   get installerUrl() { return `https://github.com/${this.githubUser}/${this.repo}/releases/latest/download/Dobuddy-Setup.exe`; },
   get repoUrl() { return `https://github.com/${this.githubUser}/${this.repo}`; },
@@ -14,9 +16,11 @@ const CONFIG = {
 
 const isPlaceholder = (url) => /YOUR-GITHUB-USERNAME|<|>/.test(url);
 
-// ---------- Download buttons, size and version ----------
+// ---------- Store and download buttons, size and version ----------
 
 function setUpDownloads() {
+  // The Store page always exists, so these are never shown as "Coming soon".
+  for (const link of document.querySelectorAll('[data-store]')) link.href = CONFIG.storeUrl;
   const ready = !isPlaceholder(CONFIG.installerUrl);
   for (const link of document.querySelectorAll('[data-download]')) {
     if (ready) {

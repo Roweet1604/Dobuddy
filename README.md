@@ -3,7 +3,8 @@
 A little buddy pops up on your screen and tells you what to do today.
 Dobuddy is a free todo app for Windows 10 and 11. No account, and nothing leaves your PC.
 
-**[⬇ Download Dobuddy for Windows](https://github.com/Roweet1604/Dobuddy/releases/latest/download/Dobuddy-Setup.exe)**
+**[Get it from Microsoft Store](https://apps.microsoft.com/detail/9NQG3ZCD83WS)**
+ · [Download installer (.exe)](https://github.com/Roweet1604/Dobuddy/releases/latest/download/Dobuddy-Setup.exe)
  · [Website](https://roweet1604.github.io/Dobuddy/)
  · [Report a problem](https://github.com/Roweet1604/Dobuddy/issues/new/choose)
  · [Privacy](PRIVACY.md)
@@ -26,9 +27,15 @@ Dobuddy is a free todo app for Windows 10 and 11. No account, and nothing leaves
 - **Your choice of screen** on a PC with more than one.
 - **Export, import and backups** of your tasks.
 - **Sound** on or off with a volume, and a **gentle animation** option.
-- **Updates itself** from GitHub, once a day at most (can be turned off).
+- **Updates itself:** through the Microsoft Store, or from GitHub once a day at most for the direct download
+  (can be turned off).
 
 ## Install
+
+**Microsoft Store (recommended):** [get Dobuddy from the Microsoft Store](https://apps.microsoft.com/detail/9NQG3ZCD83WS).
+It is signed by Microsoft, shows no Windows warning and updates itself.
+
+**Direct download**, for PCs that can't use the Store:
 
 1. [Download `Dobuddy-Setup.exe`](https://github.com/Roweet1604/Dobuddy/releases/latest/download/Dobuddy-Setup.exe).
 2. Open it from your Downloads folder. Dobuddy installs and opens.
